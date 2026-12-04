@@ -13,3 +13,4 @@ budgets.json
 .DS_Store
 .vscode/
 .idea/
+chroma_db/
