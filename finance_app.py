@@ -189,9 +189,10 @@ def main():
     debits = view[(view["Debit/Credit"] == "Debit") & (view["Category"].isin(cats))]
     credits = view[view["Debit/Credit"] == "Credit"]
 
-    tab_over, tab_tx, tab_budget, tab_income = st.tabs(
-        ["📊 Overview", "🧾 Transactions", "🎯 Budgets", "💵 Income"]
-    )
+    tab_over, tab_tx, tab_budget, tab_income, tab_ai = st.tabs(
+    ["📊 Overview", "🧾 Transactions",
+     "🎯 Budgets", "💵 Income", "🤖 AI Copilot"]
+)
 
     
     with tab_over:
@@ -319,6 +320,72 @@ def main():
         st.dataframe(credits[["Date", "Details", "Amount"]], use_container_width=True, hide_index=True,
                      column_config={"Date": st.column_config.DateColumn(format="DD/MM/YYYY"),
                                     "Amount": st.column_config.NumberColumn(format=f"{CUR}%.2f")})
+    
+    with tab_ai:
+        st.subheader("🤖 FinPilot AI Copilot")
+        st.write(
+            "Ask questions about your spending, budgeting, "
+            "saving, and financial literacy."
+        )
+
+        from finance_ai import ask_finance_ai
+
+        # Initialize chat history
+        if "chat_history" not in st.session_state:
+            st.session_state.chat_history = []
+
+        # Clear conversation button
+        col1, col2 = st.columns([5, 1])
+
+        with col2:
+            if st.button("🗑️ Clear Chat", key="clear_finpilot_chat"):
+                st.session_state.chat_history = []
+                st.rerun()
+
+        # Display existing conversation
+        for message in st.session_state.chat_history:
+            with st.chat_message(message["role"]):
+                st.markdown(message["content"])
+
+        # Chat input
+        question = st.chat_input(
+            "Ask FinPilot about your finances..."
+        )
+
+        if question:
+
+            # Display user message
+            st.session_state.chat_history.append({
+                "role": "user",
+                "content": question
+            })
+
+            with st.chat_message("user"):
+                st.markdown(question)
+
+            # Generate AI response
+            with st.chat_message("assistant"):
+                with st.spinner("FinPilot is analyzing..."):
+                    try:
+                        answer = ask_finance_ai(df, question)
+
+                        st.markdown(answer)
+
+                        st.session_state.chat_history.append({
+                            "role": "assistant",
+                            "content": answer
+                        })
+
+                    except Exception as e:
+                        error_message = f"Sorry, something went wrong: {e}"
+                        st.error(error_message)
+
+                        st.session_state.chat_history.append({
+                            "role": "assistant",
+                            "content": error_message
+                        })
+
+    
 
 
 main()
