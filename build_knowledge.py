@@ -1,5 +1,5 @@
-print("Build knowledge script started!")
 import os
+import time
 from pathlib import Path
 
 import chromadb
@@ -9,33 +9,49 @@ from google.genai import types
 
 load_dotenv()
 
-client = genai.Client(
-    api_key=os.getenv("GEMINI_API_KEY")
-)
-
+BASE_DIR = Path(__file__).parent
 EMBED_MODEL = "gemini-embedding-001"
-DATA_DIR = Path("knowledge_base")
-DB_DIR = "./chroma_db"
+DATA_DIR = BASE_DIR / "knowledge_base"
+DB_DIR = str(BASE_DIR / "chroma_db")
 COLLECTION_NAME = "finance_knowledge"
 
+_client = None
 
-def embed_document(text):
-    response = client.models.embed_content(
-        model=EMBED_MODEL,
-        contents=text,
-        config=types.EmbedContentConfig(
-            task_type="RETRIEVAL_DOCUMENT"
-        )
-    )
 
-    return response.embeddings[0].values
+def get_client():
+    """Create the Gemini client on first use, not at import time."""
+    global _client
+    if _client is None:
+        api_key = os.getenv("GEMINI_API_KEY")
+        if not api_key:
+            raise ValueError(
+                "GEMINI_API_KEY missing. Add it to .env locally "
+                "or to Streamlit secrets when deployed."
+            )
+        _client = genai.Client(api_key=api_key)
+    return _client
+
+
+def embed_document(text, retries=4):
+    for attempt in range(retries):
+        try:
+            response = get_client().models.embed_content(
+                model=EMBED_MODEL,
+                contents=text,
+                config=types.EmbedContentConfig(
+                    task_type="RETRIEVAL_DOCUMENT"
+                ),
+            )
+            return response.embeddings[0].values
+        except Exception as error:
+            if attempt == retries - 1:
+                raise
+            print(f"Embedding attempt {attempt + 1} failed: {error}")
+            time.sleep(2 ** attempt)
 
 
 def chunk_text(text, max_chars=700):
-    paragraphs = [
-        p.strip() for p in text.split("\n\n")
-        if p.strip()
-    ]
+    paragraphs = [p.strip() for p in text.split("\n\n") if p.strip()]
 
     chunks = []
     current = ""
@@ -46,10 +62,7 @@ def chunk_text(text, max_chars=700):
                 chunks.append(current)
             current = paragraph
         else:
-            current = (
-                current + "\n\n" + paragraph
-                if current else paragraph
-            )
+            current = current + "\n\n" + paragraph if current else paragraph
 
     if current:
         chunks.append(current)
@@ -57,26 +70,16 @@ def chunk_text(text, max_chars=700):
     return chunks
 
 
-def main():
-    db = chromadb.PersistentClient(path=DB_DIR)
+def build_index():
+    """Read knowledge_base/*.txt, embed the chunks, store them in Chroma.
+    Returns the new collection."""
+    files = sorted(DATA_DIR.glob("*.txt"))
+    if not files:
+        raise RuntimeError(f"No .txt documents found in {DATA_DIR}")
 
-    # Rebuild the collection on each ingestion run.
-    try:
-        db.delete_collection(COLLECTION_NAME)
-    except Exception:
-        pass
+    documents, metadatas, ids, embeddings = [], [], [], []
 
-    collection = db.create_collection(
-        name=COLLECTION_NAME,
-        metadata={"hnsw:space": "cosine"}
-    )
-
-    documents = []
-    metadatas = []
-    ids = []
-    embeddings = []
-
-    for file in DATA_DIR.glob("*.txt"):
+    for file in files:
         raw = file.read_text(encoding="utf-8")
 
         source = "Unknown source"
@@ -94,33 +97,44 @@ def main():
             and not line.startswith("TITLE:")
         ).strip()
 
-        chunks = chunk_text(body)
-
-        for index, chunk in enumerate(chunks):
+        for index, chunk in enumerate(chunk_text(body)):
             documents.append(chunk)
             metadatas.append({
                 "source": source,
                 "title": title,
                 "filename": file.name,
-                "chunk": index
+                "chunk": index,
             })
             ids.append(f"{file.stem}_{index}")
             embeddings.append(embed_document(chunk))
 
     if not documents:
-        raise RuntimeError(
-            "No .txt documents found in knowledge_base/"
-        )
+        raise RuntimeError("Knowledge files were found but contain no text.")
 
+    # Only touch the database once we know embedding succeeded.
+    db = chromadb.PersistentClient(path=DB_DIR)
+    try:
+        db.delete_collection(COLLECTION_NAME)
+    except Exception:
+        pass
+
+    collection = db.create_collection(
+        name=COLLECTION_NAME,
+        metadata={"hnsw:space": "cosine"},
+    )
     collection.add(
         ids=ids,
         documents=documents,
         metadatas=metadatas,
-        embeddings=embeddings
+        embeddings=embeddings,
     )
 
-    print(f"Indexed {len(documents)} chunks successfully.")
-    print(f"Collection: {COLLECTION_NAME}")
+    print(f"Indexed {len(documents)} chunks into '{COLLECTION_NAME}'.")
+    return collection
+
+
+def main():
+    build_index()
 
 
 if __name__ == "__main__":
