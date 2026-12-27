@@ -1,0 +1,790 @@
+{
+    "metrics": {
+        "total_transactions": 179,
+        "analytics_questions": 15,
+        "analytics_passed": 15,
+        "numerical_accuracy": 100.0,
+        "gemini_questions_requested": 15,
+        "gemini_questions_evaluated": 0,
+        "gemini_api_errors": 0,
+        "gemini_model_errors": 0,
+        "gemini_skipped": 15,
+        "gemini_tool_selection_accuracy": null,
+        "gemini_argument_accuracy": null,
+        "gemini_exact_call_accuracy": null,
+        "rag_questions": 15,
+        "rag_hit_rate_at_1": 100.0,
+        "rag_hit_rate_at_3": 100.0
+    },
+    "analytics_results": [
+        {
+            "id": "A01",
+            "question": "How much money did I spend in Uncategorized?",
+            "expected_tool": "get_category_spending",
+            "arguments": {
+                "category": "Uncategorized"
+            },
+            "expected_result": {
+                "category": "Uncategorized",
+                "total_spending": 145904.96,
+                "transaction_count": 167
+            },
+            "actual_result": {
+                "category": "Uncategorized",
+                "total_spending": 145904.96,
+                "transaction_count": 167
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A02",
+            "question": "How many Uncategorized transactions do I have?",
+            "expected_tool": "get_category_spending",
+            "arguments": {
+                "category": "Uncategorized"
+            },
+            "expected_result": {
+                "category": "Uncategorized",
+                "total_spending": 145904.96,
+                "transaction_count": 167
+            },
+            "actual_result": {
+                "category": "Uncategorized",
+                "total_spending": 145904.96,
+                "transaction_count": 167
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A03",
+            "question": "What is my total spending on active wear?",
+            "expected_tool": "get_category_spending",
+            "arguments": {
+                "category": "active wear"
+            },
+            "expected_result": {
+                "category": "active wear",
+                "total_spending": 0.0,
+                "transaction_count": 0
+            },
+            "actual_result": {
+                "category": "active wear",
+                "total_spending": 0.0,
+                "transaction_count": 0
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A04",
+            "question": "How much have I spent on travel?",
+            "expected_tool": "get_category_spending",
+            "arguments": {
+                "category": "travel"
+            },
+            "expected_result": {
+                "category": "travel",
+                "total_spending": 0.0,
+                "transaction_count": 0
+            },
+            "actual_result": {
+                "category": "travel",
+                "total_spending": 0.0,
+                "transaction_count": 0
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A05",
+            "question": "Show me my total expenses for Uncategorized.",
+            "expected_tool": "get_category_spending",
+            "arguments": {
+                "category": "Uncategorized"
+            },
+            "expected_result": {
+                "category": "Uncategorized",
+                "total_spending": 145904.96,
+                "transaction_count": 167
+            },
+            "actual_result": {
+                "category": "Uncategorized",
+                "total_spending": 145904.96,
+                "transaction_count": 167
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A06",
+            "question": "Compare my expenses in the latest two months.",
+            "expected_tool": "get_month_comparison",
+            "arguments": {
+                "month1": "2026-11",
+                "month2": "2026-12"
+            },
+            "expected_result": {
+                "2026-11": 26236.76,
+                "2026-12": 21145.82,
+                "difference": -5090.94
+            },
+            "actual_result": {
+                "2026-11": 26236.76,
+                "2026-12": 21145.82,
+                "difference": -5090.94
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A07",
+            "question": "How has my spending changed compared with the previous month?",
+            "expected_tool": "get_month_comparison",
+            "arguments": {
+                "month1": "2026-11",
+                "month2": "2026-12"
+            },
+            "expected_result": {
+                "2026-11": 26236.76,
+                "2026-12": 21145.82,
+                "difference": -5090.94
+            },
+            "actual_result": {
+                "2026-11": 26236.76,
+                "2026-12": 21145.82,
+                "difference": -5090.94
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A08",
+            "question": "Compare my earliest and latest months of spending.",
+            "expected_tool": "get_month_comparison",
+            "arguments": {
+                "month1": "2026-07",
+                "month2": "2026-12"
+            },
+            "expected_result": {
+                "2026-07": 35921.86,
+                "2026-12": 21145.82,
+                "difference": -14776.04
+            },
+            "actual_result": {
+                "2026-07": 35921.86,
+                "2026-12": 21145.82,
+                "difference": -14776.04
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A09",
+            "question": "Show the difference between my expenses in the last two months.",
+            "expected_tool": "get_month_comparison",
+            "arguments": {
+                "month1": "2026-11",
+                "month2": "2026-12"
+            },
+            "expected_result": {
+                "2026-11": 26236.76,
+                "2026-12": 21145.82,
+                "difference": -5090.94
+            },
+            "actual_result": {
+                "2026-11": 26236.76,
+                "2026-12": 21145.82,
+                "difference": -5090.94
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A10",
+            "question": "Compare my monthly expenses.",
+            "expected_tool": "get_month_comparison",
+            "arguments": {
+                "month1": "2026-11",
+                "month2": "2026-12"
+            },
+            "expected_result": {
+                "2026-11": 26236.76,
+                "2026-12": 21145.82,
+                "difference": -5090.94
+            },
+            "actual_result": {
+                "2026-11": 26236.76,
+                "2026-12": 21145.82,
+                "difference": -5090.94
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A11",
+            "question": "Which five categories have the highest spending?",
+            "expected_tool": "get_top_categories",
+            "arguments": {},
+            "expected_result": {
+                "Uncategorized": 145904.96
+            },
+            "actual_result": {
+                "Uncategorized": 145904.96
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A12",
+            "question": "Show my top five expense categories.",
+            "expected_tool": "get_top_categories",
+            "arguments": {},
+            "expected_result": {
+                "Uncategorized": 145904.96
+            },
+            "actual_result": {
+                "Uncategorized": 145904.96
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A13",
+            "question": "Where am I spending the most money?",
+            "expected_tool": "get_top_categories",
+            "arguments": {},
+            "expected_result": {
+                "Uncategorized": 145904.96
+            },
+            "actual_result": {
+                "Uncategorized": 145904.96
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A14",
+            "question": "Give me a breakdown of my highest spending categories.",
+            "expected_tool": "get_top_categories",
+            "arguments": {},
+            "expected_result": {
+                "Uncategorized": 145904.96
+            },
+            "actual_result": {
+                "Uncategorized": 145904.96
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A15",
+            "question": "Identify my biggest expense categories.",
+            "expected_tool": "get_top_categories",
+            "arguments": {},
+            "expected_result": {
+                "Uncategorized": 145904.96
+            },
+            "actual_result": {
+                "Uncategorized": 145904.96
+            },
+            "passed": true,
+            "error": null
+        }
+    ],
+    "gemini_tool_results": [
+        {
+            "id": "A01",
+            "question": "How much money did I spend in Uncategorized?",
+            "expected_tool": "get_category_spending",
+            "expected_arguments": {
+                "category": "Uncategorized"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A02",
+            "question": "How many Uncategorized transactions do I have?",
+            "expected_tool": "get_category_spending",
+            "expected_arguments": {
+                "category": "Uncategorized"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A03",
+            "question": "What is my total spending on active wear?",
+            "expected_tool": "get_category_spending",
+            "expected_arguments": {
+                "category": "active wear"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A04",
+            "question": "How much have I spent on travel?",
+            "expected_tool": "get_category_spending",
+            "expected_arguments": {
+                "category": "travel"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A05",
+            "question": "Show me my total expenses for Uncategorized.",
+            "expected_tool": "get_category_spending",
+            "expected_arguments": {
+                "category": "Uncategorized"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A06",
+            "question": "Compare my expenses in the latest two months.",
+            "expected_tool": "get_month_comparison",
+            "expected_arguments": {
+                "month1": "2026-11",
+                "month2": "2026-12"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A07",
+            "question": "How has my spending changed compared with the previous month?",
+            "expected_tool": "get_month_comparison",
+            "expected_arguments": {
+                "month1": "2026-11",
+                "month2": "2026-12"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A08",
+            "question": "Compare my earliest and latest months of spending.",
+            "expected_tool": "get_month_comparison",
+            "expected_arguments": {
+                "month1": "2026-07",
+                "month2": "2026-12"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A09",
+            "question": "Show the difference between my expenses in the last two months.",
+            "expected_tool": "get_month_comparison",
+            "expected_arguments": {
+                "month1": "2026-11",
+                "month2": "2026-12"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A10",
+            "question": "Compare my monthly expenses.",
+            "expected_tool": "get_month_comparison",
+            "expected_arguments": {
+                "month1": "2026-11",
+                "month2": "2026-12"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A11",
+            "question": "Which five categories have the highest spending?",
+            "expected_tool": "get_top_categories",
+            "expected_arguments": {},
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A12",
+            "question": "Show my top five expense categories.",
+            "expected_tool": "get_top_categories",
+            "expected_arguments": {},
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A13",
+            "question": "Where am I spending the most money?",
+            "expected_tool": "get_top_categories",
+            "expected_arguments": {},
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A14",
+            "question": "Give me a breakdown of my highest spending categories.",
+            "expected_tool": "get_top_categories",
+            "expected_arguments": {},
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A15",
+            "question": "Identify my biggest expense categories.",
+            "expected_tool": "get_top_categories",
+            "expected_arguments": {},
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        }
+    ],
+    "rag_results": [
+        {
+            "id": "R01",
+            "question": "How do I create a personal budget?",
+            "expected_title": "Budgeting and managing income and expenses",
+            "retrieved_titles": [
+                "Budgeting and managing income and expenses",
+                "Budgeting and managing income and expenses",
+                "Savings and financial awareness"
+            ],
+            "unique_retrieved_titles": [
+                "Budgeting and managing income and expenses",
+                "Savings and financial awareness"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        },
+        {
+            "id": "R02",
+            "question": "How can I track where my money goes?",
+            "expected_title": "Budgeting and managing income and expenses",
+            "retrieved_titles": [
+                "Budgeting and managing income and expenses",
+                "Budgeting and managing income and expenses",
+                "Savings and financial awareness"
+            ],
+            "unique_retrieved_titles": [
+                "Budgeting and managing income and expenses",
+                "Savings and financial awareness"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        },
+        {
+            "id": "R03",
+            "question": "How should I prioritize my needs and wants?",
+            "expected_title": "Budgeting and managing income and expenses",
+            "retrieved_titles": [
+                "Budgeting and managing income and expenses",
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses"
+            ],
+            "unique_retrieved_titles": [
+                "Budgeting and managing income and expenses",
+                "Savings and financial awareness"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        },
+        {
+            "id": "R04",
+            "question": "Why should I review my expenses regularly?",
+            "expected_title": "Budgeting and managing income and expenses",
+            "retrieved_titles": [
+                "Budgeting and managing income and expenses",
+                "Budgeting and managing income and expenses",
+                "Savings and financial awareness"
+            ],
+            "unique_retrieved_titles": [
+                "Budgeting and managing income and expenses",
+                "Savings and financial awareness"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        },
+        {
+            "id": "R05",
+            "question": "How can I reduce unnecessary spending?",
+            "expected_title": "Budgeting and managing income and expenses",
+            "retrieved_titles": [
+                "Budgeting and managing income and expenses",
+                "Budgeting and managing income and expenses",
+                "Savings and financial awareness"
+            ],
+            "unique_retrieved_titles": [
+                "Budgeting and managing income and expenses",
+                "Savings and financial awareness"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        },
+        {
+            "id": "R06",
+            "question": "How much of my income should I allocate towards savings?",
+            "expected_title": "Budgeting and managing income and expenses",
+            "retrieved_titles": [
+                "Budgeting and managing income and expenses",
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses"
+            ],
+            "unique_retrieved_titles": [
+                "Budgeting and managing income and expenses",
+                "Savings and financial awareness"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        },
+        {
+            "id": "R07",
+            "question": "What is the importance of budgeting?",
+            "expected_title": "Budgeting and managing income and expenses",
+            "retrieved_titles": [
+                "Budgeting and managing income and expenses",
+                "Budgeting and managing income and expenses",
+                "Savings and financial awareness"
+            ],
+            "unique_retrieved_titles": [
+                "Budgeting and managing income and expenses",
+                "Savings and financial awareness"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        },
+        {
+            "id": "R08",
+            "question": "What does it mean to save before spending?",
+            "expected_title": "Savings and financial awareness",
+            "retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses",
+                "Budgeting and managing income and expenses"
+            ],
+            "unique_retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        },
+        {
+            "id": "R09",
+            "question": "What factors should I consider when choosing savings options?",
+            "expected_title": "Savings and financial awareness",
+            "retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses",
+                "Budgeting and managing income and expenses"
+            ],
+            "unique_retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        },
+        {
+            "id": "R10",
+            "question": "What is liquidity in personal finance?",
+            "expected_title": "Savings and financial awareness",
+            "retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses",
+                "Budgeting and managing income and expenses"
+            ],
+            "unique_retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        },
+        {
+            "id": "R11",
+            "question": "How are risk and returns related?",
+            "expected_title": "Savings and financial awareness",
+            "retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses",
+                "Budgeting and managing income and expenses"
+            ],
+            "unique_retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        },
+        {
+            "id": "R12",
+            "question": "Why should I keep emergency savings accessible?",
+            "expected_title": "Savings and financial awareness",
+            "retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses",
+                "Budgeting and managing income and expenses"
+            ],
+            "unique_retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        },
+        {
+            "id": "R13",
+            "question": "Why should I avoid unregulated financial schemes?",
+            "expected_title": "Savings and financial awareness",
+            "retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses",
+                "Budgeting and managing income and expenses"
+            ],
+            "unique_retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        },
+        {
+            "id": "R14",
+            "question": "What should I understand before selecting a financial product?",
+            "expected_title": "Savings and financial awareness",
+            "retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses",
+                "Budgeting and managing income and expenses"
+            ],
+            "unique_retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        },
+        {
+            "id": "R15",
+            "question": "How can I balance safety, liquidity and returns?",
+            "expected_title": "Savings and financial awareness",
+            "retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses",
+                "Budgeting and managing income and expenses"
+            ],
+            "unique_retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        }
+    ]
+}

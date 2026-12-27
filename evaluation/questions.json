@@ -1,0 +1,227 @@
+
+{
+  "analytics": [
+    {
+      "id": "A01",
+      "question": "How much money did I spend in Uncategorized?",
+      "test_type": "category_spending",
+      "expected_tool": "get_category_spending",
+      "arguments": {
+        "category": "Uncategorized"
+      }
+    },
+    {
+      "id": "A02",
+      "question": "How many Uncategorized transactions do I have?",
+      "test_type": "category_spending",
+      "expected_tool": "get_category_spending",
+      "arguments": {
+        "category": "Uncategorized"
+      }
+    },
+    {
+      "id": "A03",
+      "question": "What is my total spending on active wear?",
+      "test_type": "category_spending",
+      "expected_tool": "get_category_spending",
+      "arguments": {
+        "category": "active wear"
+      }
+    },
+    {
+      "id": "A04",
+      "question": "How much have I spent on travel?",
+      "test_type": "category_spending",
+      "expected_tool": "get_category_spending",
+      "arguments": {
+        "category": "travel"
+      }
+    },
+    {
+      "id": "A05",
+      "question": "Show me my total expenses for Uncategorized.",
+      "test_type": "category_spending",
+      "expected_tool": "get_category_spending",
+      "arguments": {
+        "category": "Uncategorized"
+      }
+    },
+    {
+      "id": "A06",
+      "question": "Compare my expenses in the latest two months.",
+      "test_type": "month_comparison",
+      "expected_tool": "get_month_comparison",
+      "arguments": {
+        "month1": "__PREVIOUS_MONTH__",
+        "month2": "__LATEST_MONTH__"
+      }
+    },
+    {
+      "id": "A07",
+      "question": "How has my spending changed compared with the previous month?",
+      "test_type": "month_comparison",
+      "expected_tool": "get_month_comparison",
+      "arguments": {
+        "month1": "__PREVIOUS_MONTH__",
+        "month2": "__LATEST_MONTH__"
+      }
+    },
+    {
+      "id": "A08",
+      "question": "Compare my earliest and latest months of spending.",
+      "test_type": "month_comparison",
+      "expected_tool": "get_month_comparison",
+      "arguments": {
+        "month1": "__OLDEST_MONTH__",
+        "month2": "__LATEST_MONTH__"
+      }
+    },
+    {
+      "id": "A09",
+      "question": "Show the difference between my expenses in the last two months.",
+      "test_type": "month_comparison",
+      "expected_tool": "get_month_comparison",
+      "arguments": {
+        "month1": "__PREVIOUS_MONTH__",
+        "month2": "__LATEST_MONTH__"
+      }
+    },
+    {
+      "id": "A10",
+      "question": "Compare my monthly expenses.",
+      "test_type": "month_comparison",
+      "expected_tool": "get_month_comparison",
+      "arguments": {
+        "month1": "__PREVIOUS_MONTH__",
+        "month2": "__LATEST_MONTH__"
+      }
+    },
+    {
+      "id": "A11",
+      "question": "Which five categories have the highest spending?",
+      "test_type": "top_categories",
+      "expected_tool": "get_top_categories",
+      "arguments": {}
+    },
+    {
+      "id": "A12",
+      "question": "Show my top five expense categories.",
+      "test_type": "top_categories",
+      "expected_tool": "get_top_categories",
+      "arguments": {}
+    },
+    {
+      "id": "A13",
+      "question": "Where am I spending the most money?",
+      "test_type": "top_categories",
+      "expected_tool": "get_top_categories",
+      "arguments": {}
+    },
+    {
+      "id": "A14",
+      "question": "Give me a breakdown of my highest spending categories.",
+      "test_type": "top_categories",
+      "expected_tool": "get_top_categories",
+      "arguments": {}
+    },
+    {
+      "id": "A15",
+      "question": "Identify my biggest expense categories.",
+      "test_type": "top_categories",
+      "expected_tool": "get_top_categories",
+      "arguments": {}
+    }
+  ],
+  "rag": [
+    {
+      "id": "R01",
+      "question": "How do I create a personal budget?",
+      "expected_title": "Budgeting and managing income and expenses",
+      "expected_filename": "budgeting.txt"
+    },
+    {
+      "id": "R02",
+      "question": "How can I track where my money goes?",
+      "expected_title": "Budgeting and managing income and expenses",
+      "expected_filename": "budgeting.txt"
+    },
+    {
+      "id": "R03",
+      "question": "How should I prioritize my needs and wants?",
+      "expected_title": "Budgeting and managing income and expenses",
+      "expected_filename": "budgeting.txt"
+    },
+    {
+      "id": "R04",
+      "question": "Why should I review my expenses regularly?",
+      "expected_title": "Budgeting and managing income and expenses",
+      "expected_filename": "budgeting.txt"
+    },
+    {
+      "id": "R05",
+      "question": "How can I reduce unnecessary spending?",
+      "expected_title": "Budgeting and managing income and expenses",
+      "expected_filename": "budgeting.txt"
+    },
+    {
+      "id": "R06",
+      "question": "How much of my income should I allocate towards savings?",
+      "expected_title": "Budgeting and managing income and expenses",
+      "expected_filename": "budgeting.txt"
+    },
+    {
+      "id": "R07",
+      "question": "What is the importance of budgeting?",
+      "expected_title": "Budgeting and managing income and expenses",
+      "expected_filename": "budgeting.txt"
+    },
+    {
+      "id": "R08",
+      "question": "What does it mean to save before spending?",
+      "expected_title": "Savings and financial awareness",
+      "expected_filename": "saving.txt"
+    },
+    {
+      "id": "R09",
+      "question": "What factors should I consider when choosing savings options?",
+      "expected_title": "Savings and financial awareness",
+      "expected_filename": "saving.txt"
+    },
+    {
+      "id": "R10",
+      "question": "What is liquidity in personal finance?",
+      "expected_title": "Savings and financial awareness",
+      "expected_filename": "saving.txt"
+    },
+    {
+      "id": "R11",
+      "question": "How are risk and returns related?",
+      "expected_title": "Savings and financial awareness",
+      "expected_filename": "saving.txt"
+    },
+    {
+      "id": "R12",
+      "question": "Why should I keep emergency savings accessible?",
+      "expected_title": "Savings and financial awareness",
+      "expected_filename": "saving.txt"
+    },
+    {
+      "id": "R13",
+      "question": "Why should I avoid unregulated financial schemes?",
+      "expected_title": "Savings and financial awareness",
+      "expected_filename": "saving.txt"
+    },
+    {
+      "id": "R14",
+      "question": "What should I understand before selecting a financial product?",
+      "expected_title": "Savings and financial awareness",
+      "expected_filename": "saving.txt"
+    },
+    {
+      "id": "R15",
+      "question": "How can I balance safety, liquidity and returns?",
+      "expected_title": "Savings and financial awareness",
+      "expected_filename": "saving.txt"
+    }
+  ]
+}
