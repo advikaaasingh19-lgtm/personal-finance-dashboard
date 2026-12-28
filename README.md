@@ -1,5 +1,7 @@
 # 💰 FinPilot-AI: AI-Powered Personal Finance Dashboard
 
+![CI](https://github.com/advikaaasingh19-lgtm/personal-finance-dashboard/actions/workflows/tests.yml/badge.svg)
+
 An AI-powered personal finance dashboard built with **Python, Streamlit, Google Gemini API, and ChromaDB**.
 
 FinPilot transforms bank-statement CSV files into interactive financial insights and uses an AI copilot to answer questions about spending, budgeting, and savings through transaction analytics and retrieval-augmented generation (RAG).
@@ -19,6 +21,8 @@ FinPilot transforms bank-statement CSV files into interactive financial insights
 - Upload bank-statement CSV files or explore the application using synthetic demo data.
 - Automatically categorize transactions using customizable keyword-based rules.
 - Learn new categorization rules when transactions are manually re-categorized.
+- Ship with starter categories (food, transport, shopping, groceries, entertainment, utilities, fitness) so new users see a meaningful breakdown immediately.
+- **AI category suggestions:** Gemini proposes categories for uncategorized merchants. You review and edit them, and only approved suggestions are saved (and learned as keywords). Descriptions that differ only by a reference number are merged into one merchant, and only cleaned merchant names are sent to the model, never amounts or dates. The model can only pick from a fixed category list, and the app tracks how many suggestions you accept unchanged.
 - Visualize spending by category, monthly income versus expenses, spending trends, top merchants, and cumulative expenses.
 - Set monthly category budgets with progress indicators and over-budget alerts.
 - Generate insights such as highest spending categories, month-over-month changes, and largest expenses.
@@ -30,7 +34,7 @@ FinPilot transforms bank-statement CSV files into interactive financial insights
 **1. Gemini Function Calling**
 
 - Integrates Google Gemini with custom Python analytics tools.
-- Supports category-wise spending analysis, monthly expense comparisons, and top spending categories.
+- Supports category-wise spending analysis, monthly expense comparisons, top spending categories, and merchant search (for example "How much did I spend on Swiggy?").
 - Computes numerical results directly from transaction data rather than relying on the language model to perform calculations.
 - Validates tool arguments against available categories and months.
 
@@ -91,20 +95,20 @@ FinPilot includes a dedicated evaluation framework to measure the correctness of
 
 | Component | Evaluation Coverage |
 |---|---:|
-| Analytics | 15 test questions |
+| Analytics | 20 test questions (5 category, 5 month comparison, 4 top categories, 6 merchant search) |
 | RAG | 15 knowledge retrieval questions |
-| Gemini tool calling | 15 test questions configured |
-| Unit testing | 9 automated tests |
+| Gemini tool calling | 20 test questions configured |
+| Unit testing | 63 automated tests |
 
 ### Current Evaluation Results
 
 | Metric | Result |
 |---|---:|
-| Analytics questions passed | 15/15 |
+| Analytics questions passed | 20/20 |
 | Analytics numerical accuracy | 100% |
 | RAG Hit Rate@1 | 100% |
 | RAG Hit Rate@3 | 100% |
-| Automated unit tests | 9/9 passed |
+| Automated unit tests | 63/63 passed |
 
 ### Evaluation Overview
 
@@ -112,7 +116,9 @@ FinPilot includes a dedicated evaluation framework to measure the correctness of
 
 ### Evaluation Methodology and Limitations
 
-- Analytics results are compared against independently calculated ground-truth values using synthetic demo transactions.
+- Analytics results are compared against independently calculated ground-truth values using synthetic demo transactions generated with a fixed seed and a fixed end date, so expected answers are identical on every run.
+- The evaluation data is categorized with the project's starter rules, giving seven expense categories; earlier versions used data that was entirely "Uncategorized", which made category questions trivial.
+- The analytics evaluation checks that the Python tools agree with a second, independent implementation. It does not test the language model; that is the job of the Gemini tool-calling evaluation below.
 - RAG retrieval results are measured against expected document titles.
 - The current knowledge base contains two documents, so retrieval scores should be interpreted in the context of this small corpus.
 - Live Gemini tool-calling evaluation is currently disabled in the saved benchmark run to avoid API quota consumption. Its accuracy has not yet been established by the current report.
@@ -144,6 +150,9 @@ The current test suite covers:
 - Same-month and missing-month comparisons.
 - Top-category calculations and ordering.
 - Excluding credit transactions from expenses.
+- Merchant search, including plain-text (non-regex) matching and agreement with an independent calculation.
+- AI categorization: output cleaning, unknown or malformed model answers, input sanitizing, caching and error handling (using a fake Gemini client, so no API calls).
+- Retry, fallback and caching behaviour of the copilot.
 
 Run the tests:
 
@@ -170,6 +179,19 @@ Workflow configuration: `.github/workflows/tests.yml`
 **Latest verified status:** All 9 automated tests and the Python syntax check passed.
 
 ---
+
+## 🧯 Reliability and API Quota
+
+The Gemini free tier allows only a small number of requests per day, so the copilot is built to degrade gracefully:
+
+- **Instant answers:** one-click answers (spending by category, top categories, month comparison) are computed directly with pandas and never use the API.
+- **Retries and fallback:** temporary `503` errors are retried with backoff; `429` quota errors move on to the next model, and a bad API key stops immediately.
+- **Caching:** an identical question on identical data is answered from memory with zero API requests.
+- **Session limit:** each browser session is capped at a fixed number of live AI questions.
+- **Safe errors:** users see a short message; raw API errors go to the server log only.
+- **Tests:** these behaviours are covered by offline tests (`tests/test_ai_resilience.py`) that use a fake Gemini client, so CI never calls the API.
+
+The live-API smoke test is `scripts/try_gemini_tools.py` and is run manually.
 
 ## 🚀 Getting Started
 

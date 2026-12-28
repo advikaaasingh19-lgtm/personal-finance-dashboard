@@ -14,7 +14,8 @@ from finance_ai import (
     ask_finance_ai,
     category_spending,
     compare_months,
-    top_categories
+    top_categories,
+    merchant_spending
 )
 
 from rag import retrieve_context
@@ -24,6 +25,7 @@ from evaluation.ground_truth import (
     category_spending_ground_truth,
     compare_months_ground_truth,
     top_categories_ground_truth,
+    merchant_spending_ground_truth,
     resolve_month_arguments
 )
 
@@ -60,13 +62,15 @@ def run_analytics_evaluation(df, questions):
     actual_functions = {
         "get_category_spending": category_spending,
         "get_month_comparison": compare_months,
-        "get_top_categories": top_categories
+        "get_top_categories": top_categories,
+        "search_transactions": merchant_spending
     }
 
     ground_truth_functions = {
         "get_category_spending": category_spending_ground_truth,
         "get_month_comparison": compare_months_ground_truth,
-        "get_top_categories": top_categories_ground_truth
+        "get_top_categories": top_categories_ground_truth,
+        "search_transactions": merchant_spending_ground_truth
     }
 
     for question in questions:
@@ -197,7 +201,8 @@ def run_gemini_tool_evaluation(df, questions):
             ai_result = ask_finance_ai(
                 df,
                 question["question"],
-                return_trace=True
+                return_trace=True,
+                use_cache=False
             )
 
             tool_calls = ai_result.get("tool_calls", [])
@@ -265,11 +270,19 @@ def run_gemini_tool_evaluation(df, questions):
 
         except Exception as error:
 
-            error_message = str(error)
+            # AIUnavailableError carries raw per-model errors in .details
+            error_message = (
+                " | ".join(getattr(error, "details", None) or [])
+                or str(error)
+            )
 
             status = (
                 "API_ERROR"
-                if is_api_error(error_message)
+                if (
+                    getattr(error, "kind", None)
+                    in ("quota", "busy", "config")
+                    or is_api_error(error_message)
+                )
                 else "MODEL_ERROR"
             )
 

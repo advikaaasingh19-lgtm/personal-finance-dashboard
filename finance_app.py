@@ -19,6 +19,8 @@ st.set_page_config(
 CATEGORY_FILE = "categories.json"
 BUDGET_FILE = "budgets.json"
 CUR = "₹"
+MAX_AI_QUESTIONS = 15  # live AI questions per browser session (protects API quota)
+MAX_SUGGESTION_MERCHANTS = 30  # merchants sent per AI categorization request
 PALETTE = px.colors.qualitative.Pastel
 
 
@@ -611,6 +613,177 @@ def main():
 
                 st.rerun()
 
+        # ---- AI category suggestions (user reviews before anything is saved) ----
+        with st.expander("🤖 Suggest categories with AI", expanded=False):
+
+            from ai_categorize import (
+                acceptance,
+                apply_suggestions,
+                merchant_summary,
+                suggest_categories,
+            )
+            from finance_ai import AIUnavailableError
+
+            summary = merchant_summary(
+                debits, limit=MAX_SUGGESTION_MERCHANTS
+            )
+
+            if summary.empty:
+                st.info("No uncategorized expenses in the current view.")
+            else:
+                st.caption(
+                    f"{len(summary)} uncategorized merchants, largest first. "
+                    "Only cleaned merchant names are sent to the AI, never "
+                    "amounts or dates, and nothing is saved until you "
+                    "review and apply."
+                )
+
+                if st.button("✨ Get suggestions", key="ai_suggest"):
+
+                    if (
+                        st.session_state.get("ai_calls", 0)
+                        >= MAX_AI_QUESTIONS
+                    ):
+                        st.warning(
+                            "AI request limit reached for this session. "
+                            "You can still categorize manually below."
+                        )
+                    else:
+                        try:
+                            with st.spinner("Asking Gemini..."):
+                                suggested = suggest_categories(
+                                    list(summary.index),
+                                    list(st.session_state.categories)
+                                )
+
+                            st.session_state.ai_calls = (
+                                st.session_state.get("ai_calls", 0) + 1
+                            )
+                            st.session_state.ai_suggested = suggested
+
+                            st.session_state.ai_suggestions = pd.DataFrame({
+                                "Apply": True,
+                                "Merchant": list(suggested),
+                                "Suggested category": list(suggested.values()),
+                                "Total spend": [
+                                    round(float(summary.at[m, "Total"]), 2)
+                                    for m in suggested
+                                ],
+                                "Transactions": [
+                                    int(summary.at[m, "Transactions"])
+                                    for m in suggested
+                                ],
+                            })
+
+                        except AIUnavailableError as ai_error:
+                            st.warning(ai_error.user_message)
+                        except Exception:
+                            st.warning(
+                                "Couldn't get suggestions right now. "
+                                "Please try again."
+                            )
+
+                if "ai_suggestions" in st.session_state:
+
+                    if st.session_state.ai_suggestions.empty:
+                        st.info(
+                            "The AI wasn't confident about any of these "
+                            "merchants. You can categorize them manually "
+                            "below."
+                        )
+                    else:
+                        review = st.data_editor(
+                            st.session_state.ai_suggestions,
+                            column_config={
+                                "Apply": st.column_config.CheckboxColumn(
+                                    "Apply"
+                                ),
+                                "Merchant": st.column_config.TextColumn(
+                                    "Merchant", disabled=True
+                                ),
+                                "Suggested category": st.column_config.TextColumn(
+                                    "Suggested category (editable)"
+                                ),
+                                "Total spend": st.column_config.NumberColumn(
+                                    "Total spend",
+                                    format=f"{CUR}%.2f",
+                                    disabled=True
+                                ),
+                                "Transactions": st.column_config.NumberColumn(
+                                    "Transactions", disabled=True
+                                ),
+                            },
+                            hide_index=True,
+                            use_container_width=True,
+                            key="ai_suggestion_editor"
+                        )
+
+                        if st.button(
+                            "Apply selected",
+                            type="primary",
+                            key="ai_apply"
+                        ):
+                            existing = {
+                                name.lower(): name
+                                for name in st.session_state.categories
+                            }
+
+                            approved = {}
+
+                            for _, row in review.iterrows():
+                                category = str(
+                                    row["Suggested category"]
+                                ).strip()
+
+                                if (
+                                    row["Apply"]
+                                    and category
+                                    and category.lower() != "uncategorized"
+                                ):
+                                    approved[row["Merchant"]] = existing.get(
+                                        category.lower(), category
+                                    )
+
+                            kept, total = acceptance(
+                                st.session_state.ai_suggested, approved
+                            )
+
+                            st.session_state.ai_kept = (
+                                st.session_state.get("ai_kept", 0) + kept
+                            )
+                            st.session_state.ai_total = (
+                                st.session_state.get("ai_total", 0) + total
+                            )
+
+                            st.session_state.df = apply_suggestions(
+                                st.session_state.df,
+                                st.session_state.categories,
+                                approved
+                            )
+
+                            save_json(
+                                CATEGORY_FILE,
+                                st.session_state.categories
+                            )
+
+                            st.session_state.pop("ai_suggestions", None)
+                            st.session_state.pop("ai_suggested", None)
+
+                            st.toast(
+                                f"Applied {len(approved)} suggestion(s) and "
+                                "learned new keywords ✅"
+                            )
+
+                            st.rerun()
+
+            if st.session_state.get("ai_total", 0):
+                st.caption(
+                    "AI suggestions accepted unchanged this session: "
+                    f"{st.session_state.ai_kept} of "
+                    f"{st.session_state.ai_total} "
+                    f"({st.session_state.ai_kept / st.session_state.ai_total:.0%})"
+                )
+
         edited = st.data_editor(
             debits[
                 ["Date", "Details", "Amount", "Category"]
@@ -817,7 +990,12 @@ def main():
             "saving, and financial literacy."
         )
 
-        from finance_ai import ask_finance_ai
+        from finance_ai import (
+            ask_finance_ai,
+            quick_answer,
+            QUICK_QUESTIONS,
+            AIUnavailableError,
+        )
 
         # Initialize chat history
         if "chat_history" not in st.session_state:
@@ -835,6 +1013,29 @@ def main():
 
                 st.session_state.chat_history = []
 
+                st.rerun()
+
+        # Instant answers: computed with pandas, no API quota used
+        st.caption("⚡ Instant answers (always available, no AI quota used)")
+
+        quick_columns = st.columns(len(QUICK_QUESTIONS))
+
+        for quick_column, (quick_key, quick_label) in zip(
+            quick_columns, QUICK_QUESTIONS.items()
+        ):
+            if quick_column.button(
+                quick_label,
+                key=f"quick_{quick_key}"
+            ):
+                st.session_state.chat_history.append(
+                    {"role": "user", "content": quick_label}
+                )
+                st.session_state.chat_history.append(
+                    {
+                        "role": "assistant",
+                        "content": quick_answer(df, quick_key)
+                    }
+                )
                 st.rerun()
 
         # Display existing conversation
@@ -870,10 +1071,29 @@ def main():
 
                     try:
 
-                        answer = ask_finance_ai(
+                        if (
+                            st.session_state.get("ai_calls", 0)
+                            >= MAX_AI_QUESTIONS
+                        ):
+                            raise AIUnavailableError(
+                                "You've reached the AI question limit "
+                                "for this session. Instant answers "
+                                "still work, or refresh to start over.",
+                                kind="quota"
+                            )
+
+                        result = ask_finance_ai(
                             df,
-                            question
+                            question,
+                            return_trace=True
                         )
+
+                        answer = result["response"]
+
+                        if not result["cached"]:
+                            st.session_state.ai_calls = (
+                                st.session_state.get("ai_calls", 0) + 1
+                            )
 
                         st.markdown(answer)
 
@@ -886,9 +1106,21 @@ def main():
 
                     except Exception as e:
 
-                        error_message = (
-                            f"Sorry, something went wrong: {e}"
+                        # Show a short, safe message. Raw API errors
+                        # go to the server log only.
+                        import logging
+                        logging.getLogger(__name__).warning(
+                            "AI copilot failure: %s",
+                            getattr(e, "details", None) or e
                         )
+
+                        if isinstance(e, AIUnavailableError):
+                            error_message = f"⚠️ {e.user_message}"
+                        else:
+                            error_message = (
+                                "⚠️ Something went wrong while answering. "
+                                "Please try again."
+                            )
 
                         st.error(error_message)
 

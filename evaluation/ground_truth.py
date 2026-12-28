@@ -8,10 +8,13 @@ from demo_data import demo_data
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Fixed so evaluation data (and expected answers) never change between days.
+EVALUATION_END_DATE = "2026-12-15"
+
 
 def load_evaluation_data():
     """Load demo transactions and apply the project's category rules."""
-    df = demo_data().copy()
+    df = demo_data(end_date=EVALUATION_END_DATE).copy()
 
     df["Date"] = pd.to_datetime(df["Date"], errors="coerce")
     df["Amount"] = pd.to_numeric(df["Amount"], errors="coerce").fillna(0)
@@ -93,6 +96,30 @@ def top_categories_ground_truth(df):
         str(category): round(float(amount), 2)
         for category, amount in
         totals.sort_values(ascending=False).head(5).items()
+    }
+
+
+def merchant_spending_ground_truth(df, keyword):
+    """Independent plain-Python calculation (no pandas string matching)."""
+    needle = keyword.strip().lower()
+    total = 0.0
+    count = 0
+
+    for details, amount, kind in zip(
+        df["Details"], df["Amount"], df["Debit/Credit"]
+    ):
+        if (
+            str(kind).strip().lower() == "debit"
+            and needle
+            and needle in str(details).lower()
+        ):
+            total += float(amount)
+            count += 1
+
+    return {
+        "keyword": keyword.strip(),
+        "total_spending": round(total, 2),
+        "transaction_count": count
     }
 
 

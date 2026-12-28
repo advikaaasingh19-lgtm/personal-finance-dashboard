@@ -1,49 +1,48 @@
-
 {
   "analytics": [
     {
       "id": "A01",
-      "question": "How much money did I spend in Uncategorized?",
+      "question": "How much money did I spend on food?",
       "test_type": "category_spending",
       "expected_tool": "get_category_spending",
       "arguments": {
-        "category": "Uncategorized"
+        "category": "food"
       }
     },
     {
       "id": "A02",
-      "question": "How many Uncategorized transactions do I have?",
+      "question": "What is my total spending on transport?",
       "test_type": "category_spending",
       "expected_tool": "get_category_spending",
       "arguments": {
-        "category": "Uncategorized"
+        "category": "transport"
       }
     },
     {
       "id": "A03",
-      "question": "What is my total spending on active wear?",
+      "question": "How much have I spent on shopping?",
       "test_type": "category_spending",
       "expected_tool": "get_category_spending",
       "arguments": {
-        "category": "active wear"
+        "category": "shopping"
       }
     },
     {
       "id": "A04",
-      "question": "How much have I spent on travel?",
+      "question": "How many groceries transactions do I have?",
       "test_type": "category_spending",
       "expected_tool": "get_category_spending",
       "arguments": {
-        "category": "travel"
+        "category": "groceries"
       }
     },
     {
       "id": "A05",
-      "question": "Show me my total expenses for Uncategorized.",
+      "question": "Show me my total expenses for entertainment.",
       "test_type": "category_spending",
       "expected_tool": "get_category_spending",
       "arguments": {
-        "category": "Uncategorized"
+        "category": "entertainment"
       }
     },
     {
@@ -105,31 +104,78 @@
     },
     {
       "id": "A12",
-      "question": "Show my top five expense categories.",
-      "test_type": "top_categories",
-      "expected_tool": "get_top_categories",
-      "arguments": {}
-    },
-    {
-      "id": "A13",
       "question": "Where am I spending the most money?",
       "test_type": "top_categories",
       "expected_tool": "get_top_categories",
       "arguments": {}
     },
     {
-      "id": "A14",
+      "id": "A13",
       "question": "Give me a breakdown of my highest spending categories.",
       "test_type": "top_categories",
       "expected_tool": "get_top_categories",
       "arguments": {}
     },
     {
-      "id": "A15",
+      "id": "A14",
       "question": "Identify my biggest expense categories.",
       "test_type": "top_categories",
       "expected_tool": "get_top_categories",
       "arguments": {}
+    },
+    {
+      "id": "A15",
+      "question": "How much did I spend on Swiggy?",
+      "test_type": "merchant_search",
+      "expected_tool": "search_transactions",
+      "arguments": {
+        "keyword": "swiggy"
+      }
+    },
+    {
+      "id": "A16",
+      "question": "What is my total spending at Starbucks?",
+      "test_type": "merchant_search",
+      "expected_tool": "search_transactions",
+      "arguments": {
+        "keyword": "starbucks"
+      }
+    },
+    {
+      "id": "A17",
+      "question": "How much have I spent on Uber rides?",
+      "test_type": "merchant_search",
+      "expected_tool": "search_transactions",
+      "arguments": {
+        "keyword": "uber"
+      }
+    },
+    {
+      "id": "A18",
+      "question": "What is my total spending on Netflix?",
+      "test_type": "merchant_search",
+      "expected_tool": "search_transactions",
+      "arguments": {
+        "keyword": "netflix"
+      }
+    },
+    {
+      "id": "A19",
+      "question": "How much have I spent on Amazon?",
+      "test_type": "merchant_search",
+      "expected_tool": "search_transactions",
+      "arguments": {
+        "keyword": "amazon"
+      }
+    },
+    {
+      "id": "A20",
+      "question": "How much did I spend on Zomato?",
+      "test_type": "merchant_search",
+      "expected_tool": "search_transactions",
+      "arguments": {
+        "keyword": "zomato"
+      }
     }
   ],
   "rag": [

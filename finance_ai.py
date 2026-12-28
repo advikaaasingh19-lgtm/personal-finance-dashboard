@@ -1,9 +1,12 @@
-
 import os
+import time
+from collections import OrderedDict
+
 import pandas as pd
 
 from dotenv import load_dotenv
 from google import genai
+from google.genai import errors as genai_errors
 from google.genai import types
 
 from rag import retrieve_context
@@ -13,14 +16,89 @@ load_dotenv()
 
 # ---------- Model Configuration ----------
 
-MODELS = [
+DEFAULT_MODELS = [
     "gemini-3.7-flash",
     "gemini-3.6-flash",
-    "gemini-3.8-flash"
+    "gemini-3.8-flash",
+]
+
+# Override without code changes: GEMINI_MODELS="model-a,model-b"
+MODELS = [
+    m.strip()
+    for m in os.getenv("GEMINI_MODELS", ",".join(DEFAULT_MODELS)).split(",")
+    if m.strip()
 ]
 
 MAX_TOOL_ROUNDS = 5
 MAX_TOTAL_TOOL_CALLS = 5
+
+# Retry policy: only for temporary server-side problems (503 and friends).
+RETRY_CODES = {500, 502, 503, 504}
+MAX_RETRIES = 2            # extra attempts per model after the first try
+BACKOFF_SECONDS = 1.5      # waits 1.5s, then 3s
+
+# Answer cache: identical question on identical data costs zero API requests.
+CACHE_TTL_SECONDS = 60 * 60
+CACHE_MAX_ENTRIES = 100
+
+
+# ---------- Errors ----------
+
+class AIUnavailableError(RuntimeError):
+    """Raised when no Gemini model could answer.
+
+    user_message : short, safe text to show in the UI
+    kind         : "quota" | "busy" | "config" | "other"
+    details      : raw per-model errors, for logs only (never show to users)
+    """
+
+    def __init__(self, user_message, kind="other", details=None):
+        super().__init__(user_message)
+        self.user_message = user_message
+        self.kind = kind
+        self.details = details or []
+
+
+def _classify_error(error):
+    """Map an exception to: quota, busy, config or other."""
+    if isinstance(error, genai_errors.APIError):
+        code = getattr(error, "code", None)
+        if code == 429:
+            return "quota"
+        if code in RETRY_CODES:
+            return "busy"
+        if code in (401, 403):
+            return "config"
+        return "other"
+
+    if isinstance(error, (TimeoutError, ConnectionError)):
+        return "busy"
+
+    return "other"
+
+
+def _friendly_message(kinds):
+    """Pick one user-facing message from the failures seen across models."""
+    if "config" in kinds:
+        return (
+            "The AI assistant isn't configured correctly (API key problem). "
+            "The dashboard still works."
+        )
+    if kinds and all(k == "quota" for k in kinds):
+        return (
+            "The AI assistant has reached its free daily limit. "
+            "Please try again later. The dashboard and quick answers "
+            "still work."
+        )
+    if "busy" in kinds:
+        return (
+            "The AI service is busy right now. Please try again in a "
+            "minute. The dashboard and quick answers still work."
+        )
+    return (
+        "The AI assistant couldn't answer that right now. "
+        "Please try again shortly."
+    )
 
 
 # ---------- Analytics Functions ----------
@@ -85,15 +163,238 @@ def top_categories(df):
     }
 
 
+def merchant_spending(df, keyword):
+    """Total expenses whose description contains a keyword (merchant search).
+
+    Plain-text, case-insensitive match (not a regex), so "swiggy" finds
+    "SWIGGY ORDER 123".
+    """
+    keyword = str(keyword).strip()
+
+    expenses = df[
+        df["Debit/Credit"].astype(str).str.strip().str.lower()
+        == "debit"
+    ]
+
+    if not keyword:
+        matches = expenses.iloc[0:0]
+    else:
+        matches = expenses[
+            expenses["Details"].astype(str).str.contains(
+                keyword, case=False, regex=False, na=False
+            )
+        ]
+
+    return {
+        "keyword": keyword,
+        "total_spending": round(float(matches["Amount"].sum()), 2),
+        "transaction_count": int(len(matches))
+    }
+
+
+def search_transactions(df, keyword):
+    """Public name for the merchant search: total expenses whose
+    description contains `keyword` (case-insensitive, credits ignored)."""
+    return merchant_spending(df, keyword)
+
+
+def spending_by_category(df):
+    """Total expenses for every category (used by quick answers)."""
+    expenses = df[
+        df["Debit/Credit"].astype(str).str.strip().str.lower()
+        == "debit"
+    ]
+
+    totals = expenses.groupby("Category")["Amount"].sum()
+
+    return {
+        str(category): round(float(amount), 2)
+        for category, amount in
+        totals.sort_values(ascending=False).items()
+    }
+
+
+# ---------- Quick answers (no LLM, no quota, always exact) ----------
+
+QUICK_QUESTIONS = {
+    "spending_by_category": "Spending by category",
+    "top_categories": "Top 5 categories",
+    "latest_two_months": "Compare latest two months",
+}
+
+
+def _money(x):
+    return f"₹{x:,.0f}"
+
+
+def quick_answer(df, key):
+    """Answer common questions straight from pandas. Returns markdown."""
+
+    if key == "spending_by_category":
+        data = spending_by_category(df)
+        if not data:
+            return "No expenses found."
+        lines = [f"- **{name}**: {_money(total)}" for name, total in data.items()]
+        return "Here is your spending in each category:\n\n" + "\n".join(lines)
+
+    if key == "top_categories":
+        data = top_categories(df)
+        if not data:
+            return "No expenses found."
+        lines = [
+            f"{i}. **{name}**: {_money(total)}"
+            for i, (name, total) in enumerate(data.items(), start=1)
+        ]
+        return "Your top spending categories:\n\n" + "\n".join(lines)
+
+    if key == "latest_two_months":
+        months = sorted(
+            pd.to_datetime(df["Date"], errors="coerce")
+            .dropna().dt.strftime("%Y-%m").unique().tolist()
+        )
+        if len(months) < 2:
+            return "At least two months of data are needed for a comparison."
+        m1, m2 = months[-2], months[-1]
+        data = compare_months(df, m1, m2)
+        diff = data["difference"]
+        direction = "more" if diff > 0 else "less"
+        return (
+            f"**{m1}**: {_money(data[m1])}\n\n"
+            f"**{m2}**: {_money(data[m2])}\n\n"
+            f"You spent {_money(abs(diff))} {direction} in {m2} than in {m1}."
+        )
+
+    raise ValueError(f"Unknown quick question: {key}")
+
+
+# ---------- Answer cache ----------
+
+_CACHE = OrderedDict()
+
+
+def _data_fingerprint(df):
+    """Cheap hash of the numbers the answer depends on."""
+    columns = [c for c in ["Date", "Details", "Amount", "Debit/Credit", "Category"]
+               if c in df.columns]
+    row_hashes = pd.util.hash_pandas_object(df[columns], index=False)
+    return f"{len(df)}:{int(row_hashes.sum())}"
+
+
+def _cache_key(df, question):
+    normalized = " ".join(question.lower().split())
+    return (_data_fingerprint(df), normalized)
+
+
+def _cache_get(key):
+    entry = _CACHE.get(key)
+    if entry is None:
+        return None
+    saved_at, result = entry
+    if time.time() - saved_at > CACHE_TTL_SECONDS:
+        del _CACHE[key]
+        return None
+    _CACHE.move_to_end(key)
+    return result
+
+
+def _cache_put(key, result):
+    _CACHE[key] = (time.time(), result)
+    _CACHE.move_to_end(key)
+    while len(_CACHE) > CACHE_MAX_ENTRIES:
+        _CACHE.popitem(last=False)
+
+
+def clear_cache():
+    _CACHE.clear()
+
+
+# ---------- Gemini call with retry ----------
+
+def _generate_with_retry(client, model, history, config):
+    """One generate_content call. Retries only temporary server errors."""
+    for attempt in range(MAX_RETRIES + 1):
+        try:
+            return client.models.generate_content(
+                model=model,
+                contents=history,
+                config=config
+            )
+        except Exception as error:
+            if (
+                _classify_error(error) == "busy"
+                and attempt < MAX_RETRIES
+            ):
+                time.sleep(BACKOFF_SECONDS * (2 ** attempt))
+                continue
+            raise
+
+
+# ---------- Shared helper for other modules ----------
+
+def generate_with_fallback(client, contents, config):
+    """One Gemini request: retries temporary errors, then tries each model.
+
+    Returns the first response. Raises AIUnavailableError (UI-safe message,
+    raw errors in .details) if every model fails.
+    """
+    failures = []
+    kinds = []
+
+    for model in MODELS:
+        try:
+            return _generate_with_retry(client, model, contents, config)
+        except Exception as error:
+            kind = _classify_error(error)
+            failures.append(f"{model}: [{kind}] {error}")
+            kinds.append(kind)
+            if kind == "config":
+                break
+
+    raise AIUnavailableError(
+        _friendly_message(kinds),
+        kind=kinds[-1] if kinds else "other",
+        details=failures,
+    )
+
+
+# ---------- Public entry point ----------
+
+def ask_finance_ai(df, question, return_trace=False, use_cache=True):
+    """Ask the copilot a question.
+
+    Returns the answer text, or a dict with response, model, tool_calls
+    and cached when return_trace=True.
+    Raises AIUnavailableError (with a UI-safe .user_message) if every
+    model fails.
+    """
+    key = _cache_key(df, question)
+
+    if use_cache:
+        hit = _cache_get(key)
+        if hit is not None:
+            result = {**hit, "cached": True}
+            return result if return_trace else result["response"]
+
+    result = _ask_uncached(df, question)
+    result["cached"] = False
+
+    if use_cache:
+        _cache_put(key, result)
+
+    return result if return_trace else result["response"]
+
+
 # ---------- Gemini Copilot with RAG and Tool Tracking ----------
 
-def ask_finance_ai(df, question, return_trace=False):
+def _ask_uncached(df, question):
 
     api_key = os.getenv("GEMINI_API_KEY")
 
     if not api_key:
-        raise ValueError(
-            "GEMINI_API_KEY missing. Check your .env file."
+        raise AIUnavailableError(
+            "The AI assistant isn't configured (missing API key). "
+            "The dashboard still works.",
+            kind="config",
         )
 
     client = genai.Client(api_key=api_key)
@@ -111,8 +412,14 @@ def ask_finance_ai(df, question, return_trace=False):
     if not available_months:
         raise ValueError("No valid transaction months found.")
 
-    # Retrieve relevant financial knowledge
-    retrieved_context = retrieve_context(question)
+    # Retrieve relevant financial knowledge. If retrieval fails (for
+    # example the embedding quota), still answer from transaction data.
+    try:
+        retrieved_context = retrieve_context(question)
+    except Exception:
+        retrieved_context = (
+            "No knowledge-base passages could be retrieved right now."
+        )
 
     # ---------- RAG-enhanced Prompt ----------
 
@@ -142,6 +449,14 @@ ANALYTICS TOOL RULES:
 - Choose only the tool needed to answer the question.
 - Do not call multiple tools unnecessarily.
 - Do not invent category names or month values.
+- Use get_category_spending only for a category in the available list.
+- For a specific merchant, brand or type of purchase (for example Swiggy,
+  Uber or Netflix), or when the category is not in the list, call
+  search_transactions with a short lowercase keyword.
+- If search_transactions finds no matching transactions, say so plainly.
+  Do not guess an amount.
+- All amounts are in Indian rupees. Write money with the ₹ symbol and
+  never use $.
 - For month comparisons, use only months from the available months list.
 - If the user asks to compare the latest two months, use the
   last two months in the available months list.
@@ -204,10 +519,23 @@ titles and URLs actually used.
 
         return top_categories(df)
 
+    def search_transactions_tool(keyword: str) -> dict:
+        """Total expenses whose description contains a keyword."""
+
+        keyword = str(keyword).strip()
+
+        if len(keyword) < 2 or len(keyword) > 40:
+            return {
+                "error": "Keyword must be between 2 and 40 characters."
+            }
+
+        return search_transactions(df, keyword)
+
     tool_functions = {
         "get_category_spending": get_category_spending,
         "get_month_comparison": get_month_comparison,
-        "get_top_categories": get_top_categories
+        "get_top_categories": get_top_categories,
+        "search_transactions": search_transactions_tool
     }
 
     # ---------- Tool Declarations ----------
@@ -264,6 +592,29 @@ titles and URLs actually used.
                 "type": "OBJECT",
                 "properties": {}
             }
+        },
+        {
+            "name": "search_transactions",
+            "description": (
+                "Find total spending on a specific merchant, brand or "
+                "type of purchase by matching text in the transaction "
+                "description. Use for questions such as 'how much did I "
+                "spend on Swiggy', or when the requested category is not "
+                "in the available categories list."
+            ),
+            "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                    "keyword": {
+                        "type": "STRING",
+                        "description": (
+                            "A short lowercase merchant or purchase "
+                            "keyword, for example swiggy or uber."
+                        )
+                    }
+                },
+                "required": ["keyword"]
+            }
         }
     ]
 
@@ -280,7 +631,9 @@ titles and URLs actually used.
             "If a category is ambiguous, ask the user to clarify. "
             "Do not provide personalized investment recommendations. "
             "Use retrieved financial knowledge for general financial "
-            "education and distinguish it from transaction analysis."
+            "education and distinguish it from transaction analysis. "
+            "All amounts are in Indian rupees: always write money with "
+            "the ₹ symbol and never use $."
         ),
         tools=[
             types.Tool(
@@ -292,7 +645,8 @@ titles and URLs actually used.
 
     # ---------- Model Fallback and Tool Tracking ----------
 
-    errors = []
+    failures = []      # raw messages, for logs only
+    failure_kinds = [] # quota / busy / config / other
 
     for model in MODELS:
 
@@ -310,10 +664,8 @@ titles and URLs actually used.
                 )
             ]
 
-            response = client.models.generate_content(
-                model=model,
-                contents=history,
-                config=config
+            response = _generate_with_retry(
+                client, model, history, config
             )
 
             for _ in range(MAX_TOOL_ROUNDS):
@@ -408,10 +760,8 @@ titles and URLs actually used.
                     )
                 )
 
-                response = client.models.generate_content(
-                    model=model,
-                    contents=history,
-                    config=config
+                response = _generate_with_retry(
+                    client, model, history, config
                 )
 
             # Safely read the final text response
@@ -421,27 +771,28 @@ titles and URLs actually used.
                 final_text = None
 
             if final_text:
+                return {
+                    "response": final_text,
+                    "model": model,
+                    "tool_calls": tool_call_trace
+                }
 
-                if return_trace:
-                    return {
-                        "response": final_text,
-                        "model": model,
-                        "tool_calls": tool_call_trace
-                    }
-
-                return final_text
-
-            errors.append(
-                f"{model}: Model returned an empty response"
-            )
+            failures.append(f"{model}: empty response")
+            failure_kinds.append("other")
 
         except Exception as error:
 
-            errors.append(
-                f"{model}: {str(error)}"
-            )
+            kind = _classify_error(error)
+            failures.append(f"{model}: [{kind}] {error}")
+            failure_kinds.append(kind)
 
-    raise RuntimeError(
-        "All Gemini models failed:\n"
-        + "\n".join(errors)
+            # A bad API key fails on every model, so stop early.
+            # Quota (429) is per model, so the next model may still work.
+            if kind == "config":
+                break
+
+    raise AIUnavailableError(
+        _friendly_message(failure_kinds),
+        kind=failure_kinds[-1] if failure_kinds else "other",
+        details=failures,
     )

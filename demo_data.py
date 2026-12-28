@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 
 
-def demo_data() -> pd.DataFrame:
+def demo_data(end_date=None) -> pd.DataFrame:
     """
     Generate reproducible synthetic financial transactions.
 
@@ -24,10 +24,15 @@ def demo_data() -> pd.DataFrame:
         "Starbucks": (250, 600),
     }
 
-    dates = pd.date_range(
-        end=pd.Timestamp.today().normalize(),
-        periods=180
+    # A fixed end_date makes the data identical on every run
+    # (used by the evaluation). The app uses today's date.
+    end = (
+        pd.Timestamp(end_date).normalize()
+        if end_date
+        else pd.Timestamp.today().normalize()
     )
+
+    dates = pd.date_range(end=end, periods=180)
 
     rows = []
 

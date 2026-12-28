@@ -20,6 +20,9 @@ def compare_results(expected, actual, tolerance=0.01):
 
         return abs(expected - actual) <= tolerance
 
+    if isinstance(expected, str) and isinstance(actual, str):
+        return expected.strip().lower() == actual.strip().lower()
+
     return expected == actual
 
 
