@@ -64,11 +64,25 @@ def test_public_search_transactions_matches_merchant_spending(df):
 
 # ---------- starter data / evaluation data ----------
 
-def test_starter_categories_cover_all_demo_merchants():
+def test_evaluation_rules_cover_all_demo_merchants():
     data = load_evaluation_data()
     debits = data[data["Debit/Credit"] == "Debit"]
     assert (debits["Category"] == "Uncategorized").sum() == 0
     assert debits["Category"].nunique() >= 5
+
+
+def test_evaluation_uses_frozen_rules_not_the_apps_categories_file():
+    from evaluation import ground_truth
+
+    assert ground_truth.EVAL_CATEGORY_FILE.name == "eval_categories.json"
+    assert ground_truth.EVAL_CATEGORY_FILE.exists()
+
+    with open(ground_truth.EVAL_CATEGORY_FILE, encoding="utf-8") as file:
+        frozen = set(json.load(file))
+
+    used = set(load_evaluation_data()["Category"])
+    assert used <= frozen | {"Uncategorized"}
+    assert {"Food delivery", "Coffee", "Bills"} <= used
 
 
 def test_evaluation_data_is_deterministic():

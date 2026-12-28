@@ -11,15 +11,19 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Fixed so evaluation data (and expected answers) never change between days.
 EVALUATION_END_DATE = "2026-12-15"
 
+# Frozen rules used only by the evaluation. The app edits categories.json as
+# users categorize transactions, so the evaluation must not depend on it.
+EVAL_CATEGORY_FILE = BASE_DIR / "evaluation" / "eval_categories.json"
+
 
 def load_evaluation_data():
-    """Load demo transactions and apply the project's category rules."""
+    """Load fixed demo transactions and apply the frozen evaluation rules."""
     df = demo_data(end_date=EVALUATION_END_DATE).copy()
 
     df["Date"] = pd.to_datetime(df["Date"], errors="coerce")
     df["Amount"] = pd.to_numeric(df["Amount"], errors="coerce").fillna(0)
 
-    with open(BASE_DIR / "categories.json", "r", encoding="utf-8") as file:
+    with open(EVAL_CATEGORY_FILE, "r", encoding="utf-8") as file:
         category_rules = json.load(file)
 
     df["Category"] = "Uncategorized"

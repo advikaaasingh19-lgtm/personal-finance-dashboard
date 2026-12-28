@@ -98,7 +98,7 @@ FinPilot includes a dedicated evaluation framework to measure the correctness of
 | Analytics | 20 test questions (5 category, 5 month comparison, 4 top categories, 6 merchant search) |
 | RAG | 15 knowledge retrieval questions |
 | Gemini tool calling | 20 test questions configured |
-| Unit testing | 63 automated tests |
+| Unit testing | 64 automated tests |
 
 ### Current Evaluation Results
 
@@ -108,7 +108,7 @@ FinPilot includes a dedicated evaluation framework to measure the correctness of
 | Analytics numerical accuracy | 100% |
 | RAG Hit Rate@1 | 100% |
 | RAG Hit Rate@3 | 100% |
-| Automated unit tests | 63/63 passed |
+| Automated unit tests | 64/64 passed |
 
 ### Evaluation Overview
 
@@ -117,7 +117,7 @@ FinPilot includes a dedicated evaluation framework to measure the correctness of
 ### Evaluation Methodology and Limitations
 
 - Analytics results are compared against independently calculated ground-truth values using synthetic demo transactions generated with a fixed seed and a fixed end date, so expected answers are identical on every run.
-- The evaluation data is categorized with the project's starter rules, giving seven expense categories; earlier versions used data that was entirely "Uncategorized", which made category questions trivial.
+- The evaluation data is categorized with a frozen rule set (`evaluation/eval_categories.json`) that the app never edits, giving eight expense categories (food delivery, coffee, transport, shopping, groceries, bills, entertainment, fitness). Earlier versions used data that was entirely "Uncategorized", which made category questions trivial.
 - The analytics evaluation checks that the Python tools agree with a second, independent implementation. It does not test the language model; that is the job of the Gemini tool-calling evaluation below.
 - RAG retrieval results are measured against expected document titles.
 - The current knowledge base contains two documents, so retrieval scores should be interpreted in the context of this small corpus.
@@ -280,7 +280,7 @@ The parser supports comma-separated amounts and flexible day-first date parsing.
 
 ## 🏷️ Transaction Categorization
 
-Categories are maintained in `categories.json`.
+Categories are maintained in `categories.json`. The evaluation uses its own frozen copy, `evaluation/eval_categories.json`, so using the app never changes evaluation results.
 
 Example:
 

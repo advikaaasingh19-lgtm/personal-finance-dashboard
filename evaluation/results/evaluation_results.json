@@ -1,14 +1,14 @@
 {
     "metrics": {
-        "total_transactions": 179,
-        "analytics_questions": 15,
-        "analytics_passed": 15,
+        "total_transactions": 171,
+        "analytics_questions": 20,
+        "analytics_passed": 20,
         "numerical_accuracy": 100.0,
-        "gemini_questions_requested": 15,
+        "gemini_questions_requested": 20,
         "gemini_questions_evaluated": 0,
         "gemini_api_errors": 0,
         "gemini_model_errors": 0,
-        "gemini_skipped": 15,
+        "gemini_skipped": 20,
         "gemini_tool_selection_accuracy": null,
         "gemini_argument_accuracy": null,
         "gemini_exact_call_accuracy": null,
@@ -19,100 +19,100 @@
     "analytics_results": [
         {
             "id": "A01",
-            "question": "How much money did I spend in Uncategorized?",
+            "question": "How much money did I spend on food delivery?",
             "expected_tool": "get_category_spending",
             "arguments": {
-                "category": "Uncategorized"
+                "category": "Food delivery"
             },
             "expected_result": {
-                "category": "Uncategorized",
-                "total_spending": 145904.96,
-                "transaction_count": 167
+                "category": "Food delivery",
+                "total_spending": 14656.8,
+                "transaction_count": 37
             },
             "actual_result": {
-                "category": "Uncategorized",
-                "total_spending": 145904.96,
-                "transaction_count": 167
+                "category": "Food delivery",
+                "total_spending": 14656.8,
+                "transaction_count": 37
             },
             "passed": true,
             "error": null
         },
         {
             "id": "A02",
-            "question": "How many Uncategorized transactions do I have?",
+            "question": "What is my total spending on transport?",
             "expected_tool": "get_category_spending",
             "arguments": {
-                "category": "Uncategorized"
+                "category": "Transport"
             },
             "expected_result": {
-                "category": "Uncategorized",
-                "total_spending": 145904.96,
-                "transaction_count": 167
+                "category": "Transport",
+                "total_spending": 4031.84,
+                "transaction_count": 12
             },
             "actual_result": {
-                "category": "Uncategorized",
-                "total_spending": 145904.96,
-                "transaction_count": 167
+                "category": "Transport",
+                "total_spending": 4031.84,
+                "transaction_count": 12
             },
             "passed": true,
             "error": null
         },
         {
             "id": "A03",
-            "question": "What is my total spending on active wear?",
+            "question": "How much have I spent on shopping?",
             "expected_tool": "get_category_spending",
             "arguments": {
-                "category": "active wear"
+                "category": "Shopping"
             },
             "expected_result": {
-                "category": "active wear",
-                "total_spending": 0.0,
-                "transaction_count": 0
+                "category": "Shopping",
+                "total_spending": 20525.54,
+                "transaction_count": 13
             },
             "actual_result": {
-                "category": "active wear",
-                "total_spending": 0.0,
-                "transaction_count": 0
+                "category": "Shopping",
+                "total_spending": 20525.54,
+                "transaction_count": 13
             },
             "passed": true,
             "error": null
         },
         {
             "id": "A04",
-            "question": "How much have I spent on travel?",
+            "question": "How many groceries transactions do I have?",
             "expected_tool": "get_category_spending",
             "arguments": {
-                "category": "travel"
+                "category": "Groceries"
             },
             "expected_result": {
-                "category": "travel",
-                "total_spending": 0.0,
-                "transaction_count": 0
+                "category": "Groceries",
+                "total_spending": 26577.72,
+                "transaction_count": 21
             },
             "actual_result": {
-                "category": "travel",
-                "total_spending": 0.0,
-                "transaction_count": 0
+                "category": "Groceries",
+                "total_spending": 26577.72,
+                "transaction_count": 21
             },
             "passed": true,
             "error": null
         },
         {
             "id": "A05",
-            "question": "Show me my total expenses for Uncategorized.",
+            "question": "Show me my total expenses for entertainment.",
             "expected_tool": "get_category_spending",
             "arguments": {
-                "category": "Uncategorized"
+                "category": "Entertainment"
             },
             "expected_result": {
-                "category": "Uncategorized",
-                "total_spending": 145904.96,
-                "transaction_count": 167
+                "category": "Entertainment",
+                "total_spending": 14278.0,
+                "transaction_count": 22
             },
             "actual_result": {
-                "category": "Uncategorized",
-                "total_spending": 145904.96,
-                "transaction_count": 167
+                "category": "Entertainment",
+                "total_spending": 14278.0,
+                "transaction_count": 22
             },
             "passed": true,
             "error": null
@@ -126,14 +126,14 @@
                 "month2": "2026-12"
             },
             "expected_result": {
-                "2026-11": 26236.76,
-                "2026-12": 21145.82,
-                "difference": -5090.94
+                "2026-11": 20481.67,
+                "2026-12": 11249.62,
+                "difference": -9232.05
             },
             "actual_result": {
-                "2026-11": 26236.76,
-                "2026-12": 21145.82,
-                "difference": -5090.94
+                "2026-11": 20481.67,
+                "2026-12": 11249.62,
+                "difference": -9232.05
             },
             "passed": true,
             "error": null
@@ -147,14 +147,14 @@
                 "month2": "2026-12"
             },
             "expected_result": {
-                "2026-11": 26236.76,
-                "2026-12": 21145.82,
-                "difference": -5090.94
+                "2026-11": 20481.67,
+                "2026-12": 11249.62,
+                "difference": -9232.05
             },
             "actual_result": {
-                "2026-11": 26236.76,
-                "2026-12": 21145.82,
-                "difference": -5090.94
+                "2026-11": 20481.67,
+                "2026-12": 11249.62,
+                "difference": -9232.05
             },
             "passed": true,
             "error": null
@@ -164,18 +164,18 @@
             "question": "Compare my earliest and latest months of spending.",
             "expected_tool": "get_month_comparison",
             "arguments": {
-                "month1": "2026-07",
+                "month1": "2026-06",
                 "month2": "2026-12"
             },
             "expected_result": {
-                "2026-07": 35921.86,
-                "2026-12": 21145.82,
-                "difference": -14776.04
+                "2026-06": 12903.7,
+                "2026-12": 11249.62,
+                "difference": -1654.08
             },
             "actual_result": {
-                "2026-07": 35921.86,
-                "2026-12": 21145.82,
-                "difference": -14776.04
+                "2026-06": 12903.7,
+                "2026-12": 11249.62,
+                "difference": -1654.08
             },
             "passed": true,
             "error": null
@@ -189,14 +189,14 @@
                 "month2": "2026-12"
             },
             "expected_result": {
-                "2026-11": 26236.76,
-                "2026-12": 21145.82,
-                "difference": -5090.94
+                "2026-11": 20481.67,
+                "2026-12": 11249.62,
+                "difference": -9232.05
             },
             "actual_result": {
-                "2026-11": 26236.76,
-                "2026-12": 21145.82,
-                "difference": -5090.94
+                "2026-11": 20481.67,
+                "2026-12": 11249.62,
+                "difference": -9232.05
             },
             "passed": true,
             "error": null
@@ -210,14 +210,14 @@
                 "month2": "2026-12"
             },
             "expected_result": {
-                "2026-11": 26236.76,
-                "2026-12": 21145.82,
-                "difference": -5090.94
+                "2026-11": 20481.67,
+                "2026-12": 11249.62,
+                "difference": -9232.05
             },
             "actual_result": {
-                "2026-11": 26236.76,
-                "2026-12": 21145.82,
-                "difference": -5090.94
+                "2026-11": 20481.67,
+                "2026-12": 11249.62,
+                "difference": -9232.05
             },
             "passed": true,
             "error": null
@@ -228,66 +228,204 @@
             "expected_tool": "get_top_categories",
             "arguments": {},
             "expected_result": {
-                "Uncategorized": 145904.96
+                "Fitness": 31500.0,
+                "Bills": 26879.88,
+                "Groceries": 26577.72,
+                "Shopping": 20525.54,
+                "Food delivery": 14656.8
             },
             "actual_result": {
-                "Uncategorized": 145904.96
+                "Fitness": 31500.0,
+                "Bills": 26879.88,
+                "Groceries": 26577.72,
+                "Shopping": 20525.54,
+                "Food delivery": 14656.8
             },
             "passed": true,
             "error": null
         },
         {
             "id": "A12",
-            "question": "Show my top five expense categories.",
+            "question": "Where am I spending the most money?",
             "expected_tool": "get_top_categories",
             "arguments": {},
             "expected_result": {
-                "Uncategorized": 145904.96
+                "Fitness": 31500.0,
+                "Bills": 26879.88,
+                "Groceries": 26577.72,
+                "Shopping": 20525.54,
+                "Food delivery": 14656.8
             },
             "actual_result": {
-                "Uncategorized": 145904.96
+                "Fitness": 31500.0,
+                "Bills": 26879.88,
+                "Groceries": 26577.72,
+                "Shopping": 20525.54,
+                "Food delivery": 14656.8
             },
             "passed": true,
             "error": null
         },
         {
             "id": "A13",
-            "question": "Where am I spending the most money?",
+            "question": "Give me a breakdown of my highest spending categories.",
             "expected_tool": "get_top_categories",
             "arguments": {},
             "expected_result": {
-                "Uncategorized": 145904.96
+                "Fitness": 31500.0,
+                "Bills": 26879.88,
+                "Groceries": 26577.72,
+                "Shopping": 20525.54,
+                "Food delivery": 14656.8
             },
             "actual_result": {
-                "Uncategorized": 145904.96
+                "Fitness": 31500.0,
+                "Bills": 26879.88,
+                "Groceries": 26577.72,
+                "Shopping": 20525.54,
+                "Food delivery": 14656.8
             },
             "passed": true,
             "error": null
         },
         {
             "id": "A14",
-            "question": "Give me a breakdown of my highest spending categories.",
+            "question": "Identify my biggest expense categories.",
             "expected_tool": "get_top_categories",
             "arguments": {},
             "expected_result": {
-                "Uncategorized": 145904.96
+                "Fitness": 31500.0,
+                "Bills": 26879.88,
+                "Groceries": 26577.72,
+                "Shopping": 20525.54,
+                "Food delivery": 14656.8
             },
             "actual_result": {
-                "Uncategorized": 145904.96
+                "Fitness": 31500.0,
+                "Bills": 26879.88,
+                "Groceries": 26577.72,
+                "Shopping": 20525.54,
+                "Food delivery": 14656.8
             },
             "passed": true,
             "error": null
         },
         {
             "id": "A15",
-            "question": "Identify my biggest expense categories.",
-            "expected_tool": "get_top_categories",
-            "arguments": {},
+            "question": "How much did I spend on Swiggy?",
+            "expected_tool": "search_transactions",
+            "arguments": {
+                "keyword": "swiggy"
+            },
             "expected_result": {
-                "Uncategorized": 145904.96
+                "keyword": "swiggy",
+                "total_spending": 4446.65,
+                "transaction_count": 14
             },
             "actual_result": {
-                "Uncategorized": 145904.96
+                "keyword": "swiggy",
+                "total_spending": 4446.65,
+                "transaction_count": 14
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A16",
+            "question": "What is my total spending at Starbucks?",
+            "expected_tool": "search_transactions",
+            "arguments": {
+                "keyword": "starbucks"
+            },
+            "expected_result": {
+                "keyword": "starbucks",
+                "total_spending": 7381.7,
+                "transaction_count": 16
+            },
+            "actual_result": {
+                "keyword": "starbucks",
+                "total_spending": 7381.7,
+                "transaction_count": 16
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A17",
+            "question": "How much have I spent on Uber rides?",
+            "expected_tool": "search_transactions",
+            "arguments": {
+                "keyword": "uber"
+            },
+            "expected_result": {
+                "keyword": "uber",
+                "total_spending": 4031.84,
+                "transaction_count": 12
+            },
+            "actual_result": {
+                "keyword": "uber",
+                "total_spending": 4031.84,
+                "transaction_count": 12
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A18",
+            "question": "What is my total spending on Netflix?",
+            "expected_tool": "search_transactions",
+            "arguments": {
+                "keyword": "netflix"
+            },
+            "expected_result": {
+                "keyword": "netflix",
+                "total_spending": 14278.0,
+                "transaction_count": 22
+            },
+            "actual_result": {
+                "keyword": "netflix",
+                "total_spending": 14278.0,
+                "transaction_count": 22
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A19",
+            "question": "How much have I spent on Amazon?",
+            "expected_tool": "search_transactions",
+            "arguments": {
+                "keyword": "amazon"
+            },
+            "expected_result": {
+                "keyword": "amazon",
+                "total_spending": 20525.54,
+                "transaction_count": 13
+            },
+            "actual_result": {
+                "keyword": "amazon",
+                "total_spending": 20525.54,
+                "transaction_count": 13
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A20",
+            "question": "How much did I spend on Zomato?",
+            "expected_tool": "search_transactions",
+            "arguments": {
+                "keyword": "zomato"
+            },
+            "expected_result": {
+                "keyword": "zomato",
+                "total_spending": 10210.15,
+                "transaction_count": 23
+            },
+            "actual_result": {
+                "keyword": "zomato",
+                "total_spending": 10210.15,
+                "transaction_count": 23
             },
             "passed": true,
             "error": null
@@ -296,10 +434,10 @@
     "gemini_tool_results": [
         {
             "id": "A01",
-            "question": "How much money did I spend in Uncategorized?",
+            "question": "How much money did I spend on food delivery?",
             "expected_tool": "get_category_spending",
             "expected_arguments": {
-                "category": "Uncategorized"
+                "category": "Food delivery"
             },
             "actual_tools": [],
             "tool_calls": [],
@@ -312,10 +450,10 @@
         },
         {
             "id": "A02",
-            "question": "How many Uncategorized transactions do I have?",
+            "question": "What is my total spending on transport?",
             "expected_tool": "get_category_spending",
             "expected_arguments": {
-                "category": "Uncategorized"
+                "category": "Transport"
             },
             "actual_tools": [],
             "tool_calls": [],
@@ -328,10 +466,10 @@
         },
         {
             "id": "A03",
-            "question": "What is my total spending on active wear?",
+            "question": "How much have I spent on shopping?",
             "expected_tool": "get_category_spending",
             "expected_arguments": {
-                "category": "active wear"
+                "category": "Shopping"
             },
             "actual_tools": [],
             "tool_calls": [],
@@ -344,10 +482,10 @@
         },
         {
             "id": "A04",
-            "question": "How much have I spent on travel?",
+            "question": "How many groceries transactions do I have?",
             "expected_tool": "get_category_spending",
             "expected_arguments": {
-                "category": "travel"
+                "category": "Groceries"
             },
             "actual_tools": [],
             "tool_calls": [],
@@ -360,10 +498,10 @@
         },
         {
             "id": "A05",
-            "question": "Show me my total expenses for Uncategorized.",
+            "question": "Show me my total expenses for entertainment.",
             "expected_tool": "get_category_spending",
             "expected_arguments": {
-                "category": "Uncategorized"
+                "category": "Entertainment"
             },
             "actual_tools": [],
             "tool_calls": [],
@@ -413,7 +551,7 @@
             "question": "Compare my earliest and latest months of spending.",
             "expected_tool": "get_month_comparison",
             "expected_arguments": {
-                "month1": "2026-07",
+                "month1": "2026-06",
                 "month2": "2026-12"
             },
             "actual_tools": [],
@@ -475,20 +613,6 @@
         },
         {
             "id": "A12",
-            "question": "Show my top five expense categories.",
-            "expected_tool": "get_top_categories",
-            "expected_arguments": {},
-            "actual_tools": [],
-            "tool_calls": [],
-            "model": null,
-            "status": "SKIPPED",
-            "tool_selection_correct": null,
-            "arguments_correct": null,
-            "passed": null,
-            "error": "Gemini evaluation disabled."
-        },
-        {
-            "id": "A13",
             "question": "Where am I spending the most money?",
             "expected_tool": "get_top_categories",
             "expected_arguments": {},
@@ -502,7 +626,7 @@
             "error": "Gemini evaluation disabled."
         },
         {
-            "id": "A14",
+            "id": "A13",
             "question": "Give me a breakdown of my highest spending categories.",
             "expected_tool": "get_top_categories",
             "expected_arguments": {},
@@ -516,10 +640,106 @@
             "error": "Gemini evaluation disabled."
         },
         {
-            "id": "A15",
+            "id": "A14",
             "question": "Identify my biggest expense categories.",
             "expected_tool": "get_top_categories",
             "expected_arguments": {},
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A15",
+            "question": "How much did I spend on Swiggy?",
+            "expected_tool": "search_transactions",
+            "expected_arguments": {
+                "keyword": "swiggy"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A16",
+            "question": "What is my total spending at Starbucks?",
+            "expected_tool": "search_transactions",
+            "expected_arguments": {
+                "keyword": "starbucks"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A17",
+            "question": "How much have I spent on Uber rides?",
+            "expected_tool": "search_transactions",
+            "expected_arguments": {
+                "keyword": "uber"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A18",
+            "question": "What is my total spending on Netflix?",
+            "expected_tool": "search_transactions",
+            "expected_arguments": {
+                "keyword": "netflix"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A19",
+            "question": "How much have I spent on Amazon?",
+            "expected_tool": "search_transactions",
+            "expected_arguments": {
+                "keyword": "amazon"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A20",
+            "question": "How much did I spend on Zomato?",
+            "expected_tool": "search_transactions",
+            "expected_arguments": {
+                "keyword": "zomato"
+            },
             "actual_tools": [],
             "tool_calls": [],
             "model": null,

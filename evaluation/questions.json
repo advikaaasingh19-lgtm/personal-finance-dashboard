@@ -2,11 +2,11 @@
   "analytics": [
     {
       "id": "A01",
-      "question": "How much money did I spend on food?",
+      "question": "How much money did I spend on food delivery?",
       "test_type": "category_spending",
       "expected_tool": "get_category_spending",
       "arguments": {
-        "category": "food"
+        "category": "Food delivery"
       }
     },
     {
@@ -15,7 +15,7 @@
       "test_type": "category_spending",
       "expected_tool": "get_category_spending",
       "arguments": {
-        "category": "transport"
+        "category": "Transport"
       }
     },
     {
@@ -24,7 +24,7 @@
       "test_type": "category_spending",
       "expected_tool": "get_category_spending",
       "arguments": {
-        "category": "shopping"
+        "category": "Shopping"
       }
     },
     {
@@ -33,7 +33,7 @@
       "test_type": "category_spending",
       "expected_tool": "get_category_spending",
       "arguments": {
-        "category": "groceries"
+        "category": "Groceries"
       }
     },
     {
@@ -42,7 +42,7 @@
       "test_type": "category_spending",
       "expected_tool": "get_category_spending",
       "arguments": {
-        "category": "entertainment"
+        "category": "Entertainment"
       }
     },
     {
