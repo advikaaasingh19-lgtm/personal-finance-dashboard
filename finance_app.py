@@ -1090,7 +1090,7 @@ def main():
 
                         answer = result["response"]
 
-                        if not result["cached"]:
+                        if not result["cached"] and not result.get("direct"):
                             st.session_state.ai_calls = (
                                 st.session_state.get("ai_calls", 0) + 1
                             )
@@ -1114,8 +1114,18 @@ def main():
                             getattr(e, "details", None) or e
                         )
 
+                        guidance = None
+
                         if isinstance(e, AIUnavailableError):
                             error_message = f"⚠️ {e.user_message}"
+
+                            if e.fallback_text:
+                                guidance = (
+                                    "**General guidance from the knowledge "
+                                    "base** (retrieved without AI, so it "
+                                    "is not tailored to your "
+                                    "transactions):\n\n" + e.fallback_text
+                                )
                         else:
                             error_message = (
                                 "⚠️ Something went wrong while answering. "
@@ -1124,10 +1134,16 @@ def main():
 
                         st.error(error_message)
 
+                        if guidance:
+                            st.markdown(guidance)
+
                         st.session_state.chat_history.append(
                             {
                                 "role": "assistant",
-                                "content": error_message
+                                "content": (
+                                    error_message
+                                    + ("\n\n" + guidance if guidance else "")
+                                )
                             }
                         )
 

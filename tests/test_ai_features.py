@@ -98,7 +98,7 @@ def gemini(monkeypatch):
     state = SimpleNamespace(script={}, calls=[], prompts=[], configs=[])
 
     class FakeClient:
-        def __init__(self, api_key):
+        def __init__(self, api_key, **kwargs):
             self.models = self
 
         def generate_content(self, model, contents, config):

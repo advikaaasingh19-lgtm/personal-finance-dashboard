@@ -1,0 +1,23 @@
+# Secrets and personal data: never inside the image
+.env
+.env.*
+!.env.example
+*.csv
+budgets.json
+
+# Not needed to run the app
+.git
+.github
+.gitignore
+.pytest_cache
+__pycache__
+*.pyc
+venv
+.venv
+tests
+scripts
+evaluation/results
+chroma_db
+docs
+README.md
+pytest.ini

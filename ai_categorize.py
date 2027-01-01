@@ -9,10 +9,11 @@ import json
 import os
 import re
 
-from google import genai
 from google.genai import types
 
-from finance_ai import AIUnavailableError, generate_with_fallback
+from finance_ai import (
+    AIUnavailableError, generate_with_fallback, make_client, thinking_config,
+)
 
 MAX_MERCHANTS = 100
 MAX_DESCRIPTION_CHARS = 60
@@ -115,7 +116,7 @@ def suggest_categories(merchants, existing, client=None):
                 "The dashboard still works.",
                 kind="config",
             )
-        client = genai.Client(api_key=api_key)
+        client = make_client(api_key)
         use_cache = True
     else:
         use_cache = False
@@ -133,7 +134,8 @@ def suggest_categories(merchants, existing, client=None):
     response = generate_with_fallback(
         client, prompt,
         types.GenerateContentConfig(
-            response_mime_type="application/json", temperature=0),
+            response_mime_type="application/json", temperature=0,
+            thinking_config=thinking_config()),
     )
 
     try:

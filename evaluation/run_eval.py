@@ -202,7 +202,8 @@ def run_gemini_tool_evaluation(df, questions):
                 df,
                 question["question"],
                 return_trace=True,
-                use_cache=False
+                use_cache=False,
+                allow_direct=False  # measure the model, not the shortcut
             )
 
             tool_calls = ai_result.get("tool_calls", [])

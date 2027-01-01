@@ -154,7 +154,7 @@ def test_missing_api_key_is_friendly(monkeypatch):
 def test_identical_requests_are_cached(monkeypatch):
     fake = FakeClient(answer((0, "food")))
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
-    monkeypatch.setattr(ai_categorize.genai, "Client", lambda api_key: fake)
+    monkeypatch.setattr(finance_ai.genai, "Client", lambda **kwargs: fake)
     first = suggest_categories(["Zepto"], ["food"])
     second = suggest_categories(["Zepto"], ["food"])
     assert first == second == {"Zepto": "food"}

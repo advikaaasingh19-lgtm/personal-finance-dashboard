@@ -28,7 +28,10 @@ def get_client():
                 "GEMINI_API_KEY missing. Add it to .env locally "
                 "or to Streamlit secrets when deployed."
             )
-        _client = genai.Client(api_key=api_key)
+        _client = genai.Client(
+            api_key=api_key,
+            http_options=types.HttpOptions(timeout=15_000),  # fail, don't hang
+        )
     return _client
 
 

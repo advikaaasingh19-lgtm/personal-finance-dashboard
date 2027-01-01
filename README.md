@@ -98,7 +98,7 @@ FinPilot includes a dedicated evaluation framework to measure the correctness of
 | Analytics | 20 test questions (5 category, 5 month comparison, 4 top categories, 6 merchant search) |
 | RAG | 15 knowledge retrieval questions |
 | Gemini tool calling | 20 test questions configured |
-| Unit testing | 64 automated tests |
+| Unit testing | 132 automated tests |
 
 ### Current Evaluation Results
 
@@ -108,7 +108,7 @@ FinPilot includes a dedicated evaluation framework to measure the correctness of
 | Analytics numerical accuracy | 100% |
 | RAG Hit Rate@1 | 100% |
 | RAG Hit Rate@3 | 100% |
-| Automated unit tests | 64/64 passed |
+| Automated unit tests | 132/132 passed |
 
 ### Evaluation Overview
 
@@ -185,9 +185,11 @@ Workflow configuration: `.github/workflows/tests.yml`
 The Gemini free tier allows only a small number of requests per day, so the copilot is built to degrade gracefully:
 
 - **Instant answers:** one-click answers (spending by category, top categories, month comparison) are computed directly with pandas and never use the API.
-- **Retries and fallback:** temporary `503` errors are retried with backoff; `429` quota errors move on to the next model, and a bad API key stops immediately.
+- **Model switching:** when a model is overloaded (`503`/`504`) or times out, the app switches to the next model immediately instead of waiting, remembers which models are struggling for a minute, and tries the model that worked last first. A `429` quota error skips that model, and a bad API key stops immediately.
 - **Caching:** an identical question on identical data is answered from memory with zero API requests.
 - **Session limit:** each browser session is capped at a fixed number of live AI questions.
+- **Speed:** every Gemini request has a 30-second timeout (never longer than the time left), the knowledge lookup is capped at 10 seconds, and each question has a 75-second total budget. These are adjustable with `GEMINI_TIMEOUT_SECONDS` and `GEMINI_TOTAL_BUDGET_SECONDS`, and `GEMINI_THINKING_BUDGET=0` can be tried to speed up answers, so a stalled network gives a clear message instead of hanging. Questions that only concern your own transactions skip the knowledge-base lookup (one API call fewer), and simple questions are answered directly with pandas, with no API call at all: "How much did I spend on Swiggy?", top categories, spending in each category, and the latest-two-months comparison. Anything with extra conditions (a month, a merchant, a time range) goes to the AI instead. The evaluation turns that shortcut off so it measures the model.
+- **Degraded mode:** if the AI is unavailable when you ask a guidance question, the app still shows the relevant knowledge-base passages with their sources, clearly labelled as not tailored to your transactions.
 - **Safe errors:** users see a short message; raw API errors go to the server log only.
 - **Tests:** these behaviours are covered by offline tests (`tests/test_ai_resilience.py`) that use a fake Gemini client, so CI never calls the API.
 

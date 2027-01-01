@@ -45,7 +45,7 @@ def gemini(monkeypatch):
     state = SimpleNamespace(script={}, calls=[])
 
     class FakeClient:
-        def __init__(self, api_key):
+        def __init__(self, api_key, **kwargs):
             self.models = self
 
         def generate_content(self, model, contents, config):
@@ -78,16 +78,65 @@ def test_happy_path_uses_first_model(df, gemini):
     assert gemini.calls == ["m1"]
 
 
-def test_503_is_retried_on_same_model(df, gemini):
-    gemini.script = {"m1": [FakeAPIError(503), "recovered"]}
-    assert ask(df)["model"] == "m1"
-    assert gemini.calls == ["m1", "m1"]
+def test_503_switches_to_the_next_model_immediately(df, gemini):
+    gemini.script = {"m1": [FakeAPIError(503)], "m2": ["ok from m2"]}
+    result = ask(df)
+    assert result["model"] == "m2"
+    assert gemini.calls == ["m1", "m2"]
+
+
+def test_second_pass_retries_models_that_were_busy(df, gemini):
+    gemini.script = {"m1": [FakeAPIError(503), "recovered"], "m2": [FakeAPIError(503)], "m3": [FakeAPIError(503)]}
+    result = ask(df)
+    assert result["model"] == "m1"
+    assert gemini.calls == ["m1", "m2", "m3", "m1"]
 
 
 def test_persistent_503_falls_back_to_next_model(df, gemini):
-    gemini.script = {"m1": [FakeAPIError(503)] * 3, "m2": ["from m2"]}
+    gemini.script = {"m1": [FakeAPIError(503)], "m2": ["from m2"]}
     assert ask(df)["model"] == "m2"
-    assert gemini.calls == ["m1", "m1", "m1", "m2"]
+    assert gemini.calls == ["m1", "m2"]
+
+
+def test_a_struggling_model_is_skipped_on_the_next_question(df, gemini):
+    gemini.script = {"m1": [FakeAPIError(503)], "m2": ["first", "second"]}
+    finance_ai.ask_finance_ai(df, "first question")
+    finance_ai.ask_finance_ai(df, "second question")
+    assert gemini.calls == ["m1", "m2", "m2"]     # m1 not tried again
+
+
+def test_a_quota_exhausted_model_is_not_retried_in_the_second_pass(df, gemini):
+    gemini.script = {"m1": [FakeAPIError(429)], "m2": [FakeAPIError(503), "ok"], "m3": [FakeAPIError(503)]}
+    result = ask(df)
+    assert result["model"] == "m2"
+    assert gemini.calls == ["m1", "m2", "m3", "m2"]   # m1 (quota) never again
+
+
+def test_a_recently_failed_model_goes_to_the_back_of_the_line(df, gemini):
+    # m1 fails, m2 works. Later m2 fails too: m3 must be tried before m1,
+    # because m1 failed recently and is still cooling down.
+    gemini.script = {"m1": [FakeAPIError(503)], "m2": ["ok", FakeAPIError(503)], "m3": ["ok from m3"]}
+    finance_ai.ask_finance_ai(df, "first question")
+    gemini.calls.clear()
+    finance_ai.ask_finance_ai(df, "second question")
+    assert gemini.calls == ["m2", "m3"]
+
+
+def test_the_last_working_model_is_tried_first_even_after_cooldown(df, gemini):
+    gemini.script = {"m1": [FakeAPIError(503)], "m2": ["a", "b"]}
+    finance_ai.ask_finance_ai(df, "first question")
+    finance_ai._model_unavailable_until.clear()     # pretend the cooldown is over
+    gemini.calls.clear()
+    finance_ai.ask_finance_ai(df, "second question")
+    assert gemini.calls == ["m2"]                   # not m1, even though it is first in the list
+
+
+def test_the_model_that_worked_is_tried_first_next_time(df, gemini):
+    gemini.script = {"m1": [FakeAPIError(503)], "m2": ["a", "b"]}
+    finance_ai.ask_finance_ai(df, "one")
+    gemini.calls.clear()
+    finance_ai.ask_finance_ai(df, "two")
+    assert gemini.calls == ["m2"]
 
 
 def test_429_skips_retries_and_falls_back(df, gemini):
