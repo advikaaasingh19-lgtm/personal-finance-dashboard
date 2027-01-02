@@ -8,6 +8,8 @@ FinPilot transforms bank-statement CSV files into interactive financial insights
 
 **Live Demo:** [FinPilot-AI](https://personal-finance-dashboard-latest.onrender.com/)
 
+> ⏳ The demo runs on Render's free tier, so it sleeps when idle. The first load after a quiet period can take up to a minute while the container wakes up.
+
 **Source Code:** [GitHub Repository](https://github.com/advikaaasingh19-lgtm/personal-finance-dashboard)
 
 ![FinPilot Dashboard](docs/dashboard.png)
@@ -85,6 +87,21 @@ flowchart TD
 
 The knowledge index is built automatically if it does not already exist.
 
+### Deployment Architecture
+
+```text
+Your computer --docker build--> Docker image --docker push--> Docker Hub
+                                                                  |
+                                              Render pulls the image and runs it
+                                                                  v
+                                  Streamlit app  (GEMINI_API_KEY and GEMINI_MODELS
+                                  are set in Render, never stored in the image)
+                                                                  |
+                                           Gemini API  +  ChromaDB (inside the container)
+```
+
+The app is packaged as a Docker image, so it runs the same way on a laptop and on Render.
+
 ---
 
 ## 📈 Evaluation Framework
@@ -98,7 +115,7 @@ FinPilot includes a dedicated evaluation framework to measure the correctness of
 | Analytics | 20 test questions (5 category, 5 month comparison, 4 top categories, 6 merchant search) |
 | RAG | 15 knowledge retrieval questions |
 | Gemini tool calling | 20 test questions configured |
-| Unit testing | 132 automated tests |
+| Unit testing | 146 automated tests |
 
 ### Current Evaluation Results
 
@@ -108,7 +125,7 @@ FinPilot includes a dedicated evaluation framework to measure the correctness of
 | Analytics numerical accuracy | 100% |
 | RAG Hit Rate@1 | 100% |
 | RAG Hit Rate@3 | 100% |
-| Automated unit tests | 132/132 passed |
+| Automated unit tests | 146/146 passed |
 
 ### Evaluation Overview
 
@@ -176,7 +193,7 @@ The CI workflow performs:
 
 Workflow configuration: `.github/workflows/tests.yml`
 
-**Latest verified status:** All 9 automated tests and the Python syntax check passed.
+**Latest verified status:** All 146 automated tests and the Python syntax check passed.
 
 ---
 
@@ -188,7 +205,8 @@ The Gemini free tier allows only a small number of requests per day, so the copi
 - **Model switching:** when a model is overloaded (`503`/`504`) or times out, the app switches to the next model immediately instead of waiting, remembers which models are struggling for a minute, and tries the model that worked last first. A `429` quota error skips that model, and a bad API key stops immediately.
 - **Caching:** an identical question on identical data is answered from memory with zero API requests.
 - **Session limit:** each browser session is capped at a fixed number of live AI questions.
-- **Speed:** every Gemini request has a 30-second timeout (never longer than the time left), the knowledge lookup is capped at 10 seconds, and each question has a 75-second total budget. These are adjustable with `GEMINI_TIMEOUT_SECONDS` and `GEMINI_TOTAL_BUDGET_SECONDS`, and `GEMINI_THINKING_BUDGET=0` can be tried to speed up answers, so a stalled network gives a clear message instead of hanging. Questions that only concern your own transactions skip the knowledge-base lookup (one API call fewer), and simple questions are answered directly with pandas, with no API call at all: "How much did I spend on Swiggy?", top categories, spending in each category, and the latest-two-months comparison. Anything with extra conditions (a month, a merchant, a time range) goes to the AI instead. The evaluation turns that shortcut off so it measures the model.
+- **Speed:** every Gemini request has a 30-second timeout (never longer than the time left), the knowledge lookup is capped at 10 seconds, and each question has a 75-second total budget, so a stalled network gives a clear message instead of hanging. The limits are adjustable with `GEMINI_TIMEOUT_SECONDS` and `GEMINI_TOTAL_BUDGET_SECONDS`, and `GEMINI_THINKING_BUDGET=0` can be tried to speed up answers.
+- **Direct answers:** questions that only concern your own transactions skip the knowledge-base lookup (one API call fewer), and simple questions are answered directly with pandas, with no API call at all: "How much did I spend on Swiggy?", top categories, spending in each category, and the latest-two-months comparison. Anything with extra conditions (a month, a merchant, a time range) goes to the AI instead. The evaluation turns that shortcut off so it measures the model.
 - **Degraded mode:** if the AI is unavailable when you ask a guidance question, the app still shows the relevant knowledge-base passages with their sources, clearly labelled as not tailored to your transactions.
 - **Safe errors:** users see a short message; raw API errors go to the server log only.
 - **Tests:** these behaviours are covered by offline tests (`tests/test_ai_resilience.py`) that use a fake Gemini client, so CI never calls the API.
@@ -197,7 +215,31 @@ The live-API smoke test is `scripts/try_gemini_tools.py` and is run manually.
 
 ## 🚀 Getting Started
 
-### 1. Clone the Repository
+### Option A: Run with Docker
+
+Requires [Docker](https://docs.docker.com/get-docker/).
+
+```bash
+git clone https://github.com/advikaaasingh19-lgtm/personal-finance-dashboard.git
+cd personal-finance-dashboard
+
+# Add your Gemini API key (see "Configure the Gemini API Key" below)
+echo "GEMINI_API_KEY=your_key_here" > .env
+
+# Build the image and run the container
+docker build -t finpilot .
+docker run --rm -p 8501:8501 --env-file .env finpilot
+```
+
+Open [http://localhost:8501](http://localhost:8501).
+
+- `.env` is listed in `.dockerignore`, so it is never copied into the image. The key is passed in when the container starts.
+- If port 8501 is already in use, map another one, for example `-p 8502:8501`, and open `http://localhost:8502`.
+- Budgets and learned categories are stored inside the container, so they are lost when it stops.
+
+### Option B: Run locally with Python
+
+#### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/advikaaasingh19-lgtm/personal-finance-dashboard.git
@@ -205,7 +247,7 @@ git clone https://github.com/advikaaasingh19-lgtm/personal-finance-dashboard.git
 cd personal-finance-dashboard
 ```
 
-### 2. Create a Virtual Environment
+#### 2. Create a Virtual Environment
 
 ```bash
 python -m venv venv
@@ -225,13 +267,13 @@ venv\Scripts\activate
 source venv/bin/activate
 ```
 
-### 3. Install Dependencies
+#### 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Configure the Gemini API Key
+#### 4. Configure the Gemini API Key
 
 Create a `.env` file in the project root:
 
@@ -243,7 +285,9 @@ Get an API key from [Google AI Studio](https://aistudio.google.com/).
 
 Never commit your API key to GitHub.
 
-### 5. Run the Application
+Optional settings in the same file: `GEMINI_MODELS` (comma-separated model order), `GEMINI_TIMEOUT_SECONDS`, `GEMINI_TOTAL_BUDGET_SECONDS` and `GEMINI_THINKING_BUDGET`. See `.env.example`.
+
+#### 5. Run the Application
 
 ```bash
 streamlit run finance_app.py
@@ -255,13 +299,51 @@ The application will be available at:
 http://localhost:8501
 ```
 
-### 6. Build the Knowledge Index (Optional)
+#### 6. Build the Knowledge Index (Optional)
 
 ```bash
 python build_knowledge.py
 ```
 
 The application can also build the index automatically when needed.
+
+---
+
+## ☁️ Deploying to Render
+
+The live demo runs on [Render](https://render.com) as a Docker image pulled from Docker Hub.
+
+**Update the live site**
+
+```bash
+# 1. Build the image (linux/amd64 is what Render runs)
+docker build --platform linux/amd64 -t <dockerhub-user>/personal-finance-dashboard:latest .
+
+# 2. Log in once, then upload the image
+docker login
+docker push <dockerhub-user>/personal-finance-dashboard:latest
+```
+
+3. In Render, open the service and click **Manual Deploy → Deploy latest reference**.
+
+If Render keeps serving an old version, push the image under a new tag (for example `:v3`), set the service's image URL in **Settings** to that tag, and deploy again.
+
+To redeploy automatically on every push instead, create a new Render web service from the GitHub repository with the **Docker** runtime.
+
+**Environment variables** (Render → Environment)
+
+| Key | Value |
+|---|---|
+| `GEMINI_API_KEY` | your Gemini API key |
+| `GEMINI_MODELS` | optional, comma-separated model order, for example `gemini-3.6-flash,gemini-3.7-flash` |
+
+**Port:** Render provides the port through the `PORT` environment variable. The Dockerfile's start command uses it and falls back to 8501 locally. The knowledge index is built in the background at startup, so a slow Gemini call can never stop the app from starting.
+
+**Free tier notes**
+
+- **Cold starts:** the service sleeps after a period of inactivity, so the first request wakes it up and is slow.
+- **Temporary disk:** the container's filesystem is wiped on every restart or redeploy. The vector index is rebuilt automatically, but `budgets.json` and any categories learned at runtime are **not** persistent.
+- **Secrets:** keep the API key in Render's Environment settings, never in the repository or the Dockerfile.
 
 ---
 
@@ -324,6 +406,31 @@ Use reliable financial education sources and valid URLs.
 
 ---
 
+## 🗂️ Project Structure
+
+```text
+finance_app.py        # Streamlit app (UI, charts, tabs)
+finance_ai.py         # Gemini copilot: tools, model fallback, timeouts, direct answers
+ai_categorize.py      # AI category suggestions for uncategorized merchants
+rag.py                # Retrieval: embed the question, search ChromaDB
+build_knowledge.py    # Ingestion: chunk, embed and index knowledge files
+demo_data.py          # Synthetic demo transactions
+knowledge_base/       # .txt files with TITLE / SOURCE headers
+categories.json       # Category -> keywords rules used by the app
+evaluation/           # Evaluation framework, questions and frozen category rules
+tests/                # Automated tests (no network or API key needed)
+scripts/              # Manual tools: speed diagnosis and live Gemini smoke test
+docs/                 # Images and architecture notes
+Dockerfile            # Container image definition
+.dockerignore         # Keeps .env, CSV files and test files out of the image
+.env.example          # Template for environment variables
+requirements.txt      # Python dependencies
+pytest.ini            # Test configuration
+.github/workflows/    # GitHub Actions CI
+```
+
+---
+
 ## 🛠️ Tech Stack
 
 | Technology | Purpose |
@@ -338,6 +445,8 @@ Use reliable financial education sources and valid URLs.
 | RAG | Knowledge retrieval and grounded responses |
 | Pytest | Automated testing |
 | GitHub Actions | Continuous integration |
+| Docker | Containerized deployment |
+| Render | Hosting |
 | Git & GitHub | Version control |
 
 ---
@@ -346,6 +455,9 @@ Use reliable financial education sources and valid URLs.
 
 - Transaction CSV files are excluded from Git using `.gitignore`.
 - API keys are stored in environment variables locally and deployment secrets in production.
+- The Docker image never contains your `.env` file or CSV statements, because both are listed in `.dockerignore`.
+- AI category suggestions send only cleaned merchant names to Gemini, never amounts or dates.
+- The public demo is shared, so use the built-in demo data there instead of uploading real statements.
 - When the AI copilot is used, relevant transaction information and prompts may be sent to the Gemini API for processing.
 - Avoid uploading sensitive financial information when using demo or public deployments.
 - FinPilot does not replace professional financial advice.
@@ -360,6 +472,7 @@ Use reliable financial education sources and valid URLs.
 - Add persistent cloud storage for budgets and categories.
 - Support additional bank-statement formats.
 - Expand automated testing and improve evaluation coverage.
+- Add a `docker-compose` setup and a CI step that builds the Docker image.
 
 ---
 

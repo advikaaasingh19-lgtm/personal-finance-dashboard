@@ -1,3 +1,4 @@
+@'
 # Secrets and personal data: never inside the image
 .env
 .env.*
@@ -21,3 +22,4 @@ chroma_db
 docs
 README.md
 pytest.ini
+'@ | Set-Content -Path .dockerignore -Encoding ascii

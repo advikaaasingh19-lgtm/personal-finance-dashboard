@@ -1,4 +1,4 @@
-# Python 3.13 matches your computer and your GitHub Actions tests.
+# Python 3.13 matches local development and the GitHub Actions tests.
 FROM python:3.13-slim
 
 WORKDIR /app
@@ -17,5 +17,12 @@ COPY . .
 
 EXPOSE 8501
 
+# Reports healthy once Streamlit answers. Uses Python, so no curl is needed.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD python -c "import os, urllib.request; urllib.request.urlopen('http://localhost:%s/_stcore/health' % os.getenv('PORT', '8501'), timeout=4)" || exit 1
+
 # Render sets PORT; locally it falls back to 8501.
-CMD ["sh", "-c", "streamlit run finance_app.py --server.port=${PORT:-8501} --server.address=0.0.0.0 --server.headless=true"]
+# The knowledge index is built in the background, so a slow or failing Gemini
+# call can never stop the app from starting. If the build fails, the app
+# builds the index on first use.
+CMD ["sh", "-c", "(python build_knowledge.py || echo 'Knowledge index build failed; it will be retried on first use.') & exec streamlit run finance_app.py --server.port=${PORT:-8501} --server.address=0.0.0.0 --server.headless=true"]
