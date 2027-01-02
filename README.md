@@ -125,7 +125,7 @@ FinPilot includes a dedicated evaluation framework to measure the correctness of
 | Analytics numerical accuracy | 100% |
 | RAG Hit Rate@1 | 100% |
 | RAG Hit Rate@3 | 100% |
-| Automated unit tests | 146/146 passed |
+| Automated unit tests | 160/160 passed |
 
 ### Evaluation Overview
 
