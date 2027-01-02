@@ -5,5 +5,38 @@
   ],
   "travel": [
     "ETIHAD AIRWAYS"
+  ],
+  "food": [
+    "swiggy",
+    "zomato",
+    "starbucks"
+  ],
+  "transport": [
+    "uber",
+    "ola cabs",
+    "rapido"
+  ],
+  "shopping": [
+    "amazon",
+    "flipkart",
+    "myntra"
+  ],
+  "groceries": [
+    "reliance fresh",
+    "bigbasket",
+    "blinkit"
+  ],
+  "entertainment": [
+    "netflix",
+    "spotify",
+    "hotstar"
+  ],
+  "utilities": [
+    "electricity bill",
+    "water bill",
+    "broadband"
+  ],
+  "fitness": [
+    "gym membership"
   ]
 }

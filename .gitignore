@@ -1,16 +1,39 @@
+
 # Python
 __pycache__/
 *.pyc
 .venv/
 venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+# NOTE: Render builds from a file named exactly "Dockerfile".
+# docker.txt is ignored here, so it is NOT in the repo. Remove this line
+# if docker.txt is something you want committed.
+docker.txt
+*.pem
+secrets/
 
 # App data (personal)
 budgets.json
 *.csv
 
+# Database files
+*.db
+*.sqlite3
+
+# Vector database
+chroma_db/
+
+# Logs
+*.log
+
 # OS / IDE
 .DS_Store
 .vscode/
 .idea/
-chroma_db/

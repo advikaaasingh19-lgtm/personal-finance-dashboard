@@ -1,6 +1,5 @@
 
 SOURCE: https://investor.sebi.gov.in/moneymatters-inc-exp.html
-
 TITLE: Budgeting and managing income and expenses
 
 A budget is a plan for income and expenses. It helps individuals understand where their money comes from and where it goes.
@@ -9,4 +8,6 @@ Track income and expenses by category, including essentials such as food and uti
 
 Prioritize basic needs before wants. Review spending regularly and identify unnecessary or impulse-based expenses.
 
-Allocate a portion of income toward savings and financial goals. Maintaining a budget can help people make informed financial decisions and manage their money more effectively.
+Allocate a portion of monthly income toward savings and financial goals. A common budgeting approach is the 50/30/20 rule, which divides after-tax income into 50% for needs, 30% for wants, and 20% for savings and debt repayment. This is a general guideline, not a fixed rule for everyone.
+
+Set savings goals based on income, expenses, and financial priorities. Maintaining a budget can help people make informed financial decisions and manage their money more effectively.

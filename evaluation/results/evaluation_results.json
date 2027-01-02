@@ -1,0 +1,1010 @@
+{
+    "metrics": {
+        "total_transactions": 171,
+        "analytics_questions": 20,
+        "analytics_passed": 20,
+        "numerical_accuracy": 100.0,
+        "gemini_questions_requested": 20,
+        "gemini_questions_evaluated": 0,
+        "gemini_api_errors": 0,
+        "gemini_model_errors": 0,
+        "gemini_skipped": 20,
+        "gemini_tool_selection_accuracy": null,
+        "gemini_argument_accuracy": null,
+        "gemini_exact_call_accuracy": null,
+        "rag_questions": 15,
+        "rag_hit_rate_at_1": 100.0,
+        "rag_hit_rate_at_3": 100.0
+    },
+    "analytics_results": [
+        {
+            "id": "A01",
+            "question": "How much money did I spend on food delivery?",
+            "expected_tool": "get_category_spending",
+            "arguments": {
+                "category": "Food delivery"
+            },
+            "expected_result": {
+                "category": "Food delivery",
+                "total_spending": 14656.8,
+                "transaction_count": 37
+            },
+            "actual_result": {
+                "category": "Food delivery",
+                "total_spending": 14656.8,
+                "transaction_count": 37
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A02",
+            "question": "What is my total spending on transport?",
+            "expected_tool": "get_category_spending",
+            "arguments": {
+                "category": "Transport"
+            },
+            "expected_result": {
+                "category": "Transport",
+                "total_spending": 4031.84,
+                "transaction_count": 12
+            },
+            "actual_result": {
+                "category": "Transport",
+                "total_spending": 4031.84,
+                "transaction_count": 12
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A03",
+            "question": "How much have I spent on shopping?",
+            "expected_tool": "get_category_spending",
+            "arguments": {
+                "category": "Shopping"
+            },
+            "expected_result": {
+                "category": "Shopping",
+                "total_spending": 20525.54,
+                "transaction_count": 13
+            },
+            "actual_result": {
+                "category": "Shopping",
+                "total_spending": 20525.54,
+                "transaction_count": 13
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A04",
+            "question": "How many groceries transactions do I have?",
+            "expected_tool": "get_category_spending",
+            "arguments": {
+                "category": "Groceries"
+            },
+            "expected_result": {
+                "category": "Groceries",
+                "total_spending": 26577.72,
+                "transaction_count": 21
+            },
+            "actual_result": {
+                "category": "Groceries",
+                "total_spending": 26577.72,
+                "transaction_count": 21
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A05",
+            "question": "Show me my total expenses for entertainment.",
+            "expected_tool": "get_category_spending",
+            "arguments": {
+                "category": "Entertainment"
+            },
+            "expected_result": {
+                "category": "Entertainment",
+                "total_spending": 14278.0,
+                "transaction_count": 22
+            },
+            "actual_result": {
+                "category": "Entertainment",
+                "total_spending": 14278.0,
+                "transaction_count": 22
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A06",
+            "question": "Compare my expenses in the latest two months.",
+            "expected_tool": "get_month_comparison",
+            "arguments": {
+                "month1": "2026-11",
+                "month2": "2026-12"
+            },
+            "expected_result": {
+                "2026-11": 20481.67,
+                "2026-12": 11249.62,
+                "difference": -9232.05
+            },
+            "actual_result": {
+                "2026-11": 20481.67,
+                "2026-12": 11249.62,
+                "difference": -9232.05
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A07",
+            "question": "How has my spending changed compared with the previous month?",
+            "expected_tool": "get_month_comparison",
+            "arguments": {
+                "month1": "2026-11",
+                "month2": "2026-12"
+            },
+            "expected_result": {
+                "2026-11": 20481.67,
+                "2026-12": 11249.62,
+                "difference": -9232.05
+            },
+            "actual_result": {
+                "2026-11": 20481.67,
+                "2026-12": 11249.62,
+                "difference": -9232.05
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A08",
+            "question": "Compare my earliest and latest months of spending.",
+            "expected_tool": "get_month_comparison",
+            "arguments": {
+                "month1": "2026-06",
+                "month2": "2026-12"
+            },
+            "expected_result": {
+                "2026-06": 12903.7,
+                "2026-12": 11249.62,
+                "difference": -1654.08
+            },
+            "actual_result": {
+                "2026-06": 12903.7,
+                "2026-12": 11249.62,
+                "difference": -1654.08
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A09",
+            "question": "Show the difference between my expenses in the last two months.",
+            "expected_tool": "get_month_comparison",
+            "arguments": {
+                "month1": "2026-11",
+                "month2": "2026-12"
+            },
+            "expected_result": {
+                "2026-11": 20481.67,
+                "2026-12": 11249.62,
+                "difference": -9232.05
+            },
+            "actual_result": {
+                "2026-11": 20481.67,
+                "2026-12": 11249.62,
+                "difference": -9232.05
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A10",
+            "question": "Compare my monthly expenses.",
+            "expected_tool": "get_month_comparison",
+            "arguments": {
+                "month1": "2026-11",
+                "month2": "2026-12"
+            },
+            "expected_result": {
+                "2026-11": 20481.67,
+                "2026-12": 11249.62,
+                "difference": -9232.05
+            },
+            "actual_result": {
+                "2026-11": 20481.67,
+                "2026-12": 11249.62,
+                "difference": -9232.05
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A11",
+            "question": "Which five categories have the highest spending?",
+            "expected_tool": "get_top_categories",
+            "arguments": {},
+            "expected_result": {
+                "Fitness": 31500.0,
+                "Bills": 26879.88,
+                "Groceries": 26577.72,
+                "Shopping": 20525.54,
+                "Food delivery": 14656.8
+            },
+            "actual_result": {
+                "Fitness": 31500.0,
+                "Bills": 26879.88,
+                "Groceries": 26577.72,
+                "Shopping": 20525.54,
+                "Food delivery": 14656.8
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A12",
+            "question": "Where am I spending the most money?",
+            "expected_tool": "get_top_categories",
+            "arguments": {},
+            "expected_result": {
+                "Fitness": 31500.0,
+                "Bills": 26879.88,
+                "Groceries": 26577.72,
+                "Shopping": 20525.54,
+                "Food delivery": 14656.8
+            },
+            "actual_result": {
+                "Fitness": 31500.0,
+                "Bills": 26879.88,
+                "Groceries": 26577.72,
+                "Shopping": 20525.54,
+                "Food delivery": 14656.8
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A13",
+            "question": "Give me a breakdown of my highest spending categories.",
+            "expected_tool": "get_top_categories",
+            "arguments": {},
+            "expected_result": {
+                "Fitness": 31500.0,
+                "Bills": 26879.88,
+                "Groceries": 26577.72,
+                "Shopping": 20525.54,
+                "Food delivery": 14656.8
+            },
+            "actual_result": {
+                "Fitness": 31500.0,
+                "Bills": 26879.88,
+                "Groceries": 26577.72,
+                "Shopping": 20525.54,
+                "Food delivery": 14656.8
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A14",
+            "question": "Identify my biggest expense categories.",
+            "expected_tool": "get_top_categories",
+            "arguments": {},
+            "expected_result": {
+                "Fitness": 31500.0,
+                "Bills": 26879.88,
+                "Groceries": 26577.72,
+                "Shopping": 20525.54,
+                "Food delivery": 14656.8
+            },
+            "actual_result": {
+                "Fitness": 31500.0,
+                "Bills": 26879.88,
+                "Groceries": 26577.72,
+                "Shopping": 20525.54,
+                "Food delivery": 14656.8
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A15",
+            "question": "How much did I spend on Swiggy?",
+            "expected_tool": "search_transactions",
+            "arguments": {
+                "keyword": "swiggy"
+            },
+            "expected_result": {
+                "keyword": "swiggy",
+                "total_spending": 4446.65,
+                "transaction_count": 14
+            },
+            "actual_result": {
+                "keyword": "swiggy",
+                "total_spending": 4446.65,
+                "transaction_count": 14
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A16",
+            "question": "What is my total spending at Starbucks?",
+            "expected_tool": "search_transactions",
+            "arguments": {
+                "keyword": "starbucks"
+            },
+            "expected_result": {
+                "keyword": "starbucks",
+                "total_spending": 7381.7,
+                "transaction_count": 16
+            },
+            "actual_result": {
+                "keyword": "starbucks",
+                "total_spending": 7381.7,
+                "transaction_count": 16
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A17",
+            "question": "How much have I spent on Uber rides?",
+            "expected_tool": "search_transactions",
+            "arguments": {
+                "keyword": "uber"
+            },
+            "expected_result": {
+                "keyword": "uber",
+                "total_spending": 4031.84,
+                "transaction_count": 12
+            },
+            "actual_result": {
+                "keyword": "uber",
+                "total_spending": 4031.84,
+                "transaction_count": 12
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A18",
+            "question": "What is my total spending on Netflix?",
+            "expected_tool": "search_transactions",
+            "arguments": {
+                "keyword": "netflix"
+            },
+            "expected_result": {
+                "keyword": "netflix",
+                "total_spending": 14278.0,
+                "transaction_count": 22
+            },
+            "actual_result": {
+                "keyword": "netflix",
+                "total_spending": 14278.0,
+                "transaction_count": 22
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A19",
+            "question": "How much have I spent on Amazon?",
+            "expected_tool": "search_transactions",
+            "arguments": {
+                "keyword": "amazon"
+            },
+            "expected_result": {
+                "keyword": "amazon",
+                "total_spending": 20525.54,
+                "transaction_count": 13
+            },
+            "actual_result": {
+                "keyword": "amazon",
+                "total_spending": 20525.54,
+                "transaction_count": 13
+            },
+            "passed": true,
+            "error": null
+        },
+        {
+            "id": "A20",
+            "question": "How much did I spend on Zomato?",
+            "expected_tool": "search_transactions",
+            "arguments": {
+                "keyword": "zomato"
+            },
+            "expected_result": {
+                "keyword": "zomato",
+                "total_spending": 10210.15,
+                "transaction_count": 23
+            },
+            "actual_result": {
+                "keyword": "zomato",
+                "total_spending": 10210.15,
+                "transaction_count": 23
+            },
+            "passed": true,
+            "error": null
+        }
+    ],
+    "gemini_tool_results": [
+        {
+            "id": "A01",
+            "question": "How much money did I spend on food delivery?",
+            "expected_tool": "get_category_spending",
+            "expected_arguments": {
+                "category": "Food delivery"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A02",
+            "question": "What is my total spending on transport?",
+            "expected_tool": "get_category_spending",
+            "expected_arguments": {
+                "category": "Transport"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A03",
+            "question": "How much have I spent on shopping?",
+            "expected_tool": "get_category_spending",
+            "expected_arguments": {
+                "category": "Shopping"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A04",
+            "question": "How many groceries transactions do I have?",
+            "expected_tool": "get_category_spending",
+            "expected_arguments": {
+                "category": "Groceries"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A05",
+            "question": "Show me my total expenses for entertainment.",
+            "expected_tool": "get_category_spending",
+            "expected_arguments": {
+                "category": "Entertainment"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A06",
+            "question": "Compare my expenses in the latest two months.",
+            "expected_tool": "get_month_comparison",
+            "expected_arguments": {
+                "month1": "2026-11",
+                "month2": "2026-12"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A07",
+            "question": "How has my spending changed compared with the previous month?",
+            "expected_tool": "get_month_comparison",
+            "expected_arguments": {
+                "month1": "2026-11",
+                "month2": "2026-12"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A08",
+            "question": "Compare my earliest and latest months of spending.",
+            "expected_tool": "get_month_comparison",
+            "expected_arguments": {
+                "month1": "2026-06",
+                "month2": "2026-12"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A09",
+            "question": "Show the difference between my expenses in the last two months.",
+            "expected_tool": "get_month_comparison",
+            "expected_arguments": {
+                "month1": "2026-11",
+                "month2": "2026-12"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A10",
+            "question": "Compare my monthly expenses.",
+            "expected_tool": "get_month_comparison",
+            "expected_arguments": {
+                "month1": "2026-11",
+                "month2": "2026-12"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A11",
+            "question": "Which five categories have the highest spending?",
+            "expected_tool": "get_top_categories",
+            "expected_arguments": {},
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A12",
+            "question": "Where am I spending the most money?",
+            "expected_tool": "get_top_categories",
+            "expected_arguments": {},
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A13",
+            "question": "Give me a breakdown of my highest spending categories.",
+            "expected_tool": "get_top_categories",
+            "expected_arguments": {},
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A14",
+            "question": "Identify my biggest expense categories.",
+            "expected_tool": "get_top_categories",
+            "expected_arguments": {},
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A15",
+            "question": "How much did I spend on Swiggy?",
+            "expected_tool": "search_transactions",
+            "expected_arguments": {
+                "keyword": "swiggy"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A16",
+            "question": "What is my total spending at Starbucks?",
+            "expected_tool": "search_transactions",
+            "expected_arguments": {
+                "keyword": "starbucks"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A17",
+            "question": "How much have I spent on Uber rides?",
+            "expected_tool": "search_transactions",
+            "expected_arguments": {
+                "keyword": "uber"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A18",
+            "question": "What is my total spending on Netflix?",
+            "expected_tool": "search_transactions",
+            "expected_arguments": {
+                "keyword": "netflix"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A19",
+            "question": "How much have I spent on Amazon?",
+            "expected_tool": "search_transactions",
+            "expected_arguments": {
+                "keyword": "amazon"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        },
+        {
+            "id": "A20",
+            "question": "How much did I spend on Zomato?",
+            "expected_tool": "search_transactions",
+            "expected_arguments": {
+                "keyword": "zomato"
+            },
+            "actual_tools": [],
+            "tool_calls": [],
+            "model": null,
+            "status": "SKIPPED",
+            "tool_selection_correct": null,
+            "arguments_correct": null,
+            "passed": null,
+            "error": "Gemini evaluation disabled."
+        }
+    ],
+    "rag_results": [
+        {
+            "id": "R01",
+            "question": "How do I create a personal budget?",
+            "expected_title": "Budgeting and managing income and expenses",
+            "retrieved_titles": [
+                "Budgeting and managing income and expenses",
+                "Budgeting and managing income and expenses",
+                "Savings and financial awareness"
+            ],
+            "unique_retrieved_titles": [
+                "Budgeting and managing income and expenses",
+                "Savings and financial awareness"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        },
+        {
+            "id": "R02",
+            "question": "How can I track where my money goes?",
+            "expected_title": "Budgeting and managing income and expenses",
+            "retrieved_titles": [
+                "Budgeting and managing income and expenses",
+                "Budgeting and managing income and expenses",
+                "Savings and financial awareness"
+            ],
+            "unique_retrieved_titles": [
+                "Budgeting and managing income and expenses",
+                "Savings and financial awareness"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        },
+        {
+            "id": "R03",
+            "question": "How should I prioritize my needs and wants?",
+            "expected_title": "Budgeting and managing income and expenses",
+            "retrieved_titles": [
+                "Budgeting and managing income and expenses",
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses"
+            ],
+            "unique_retrieved_titles": [
+                "Budgeting and managing income and expenses",
+                "Savings and financial awareness"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        },
+        {
+            "id": "R04",
+            "question": "Why should I review my expenses regularly?",
+            "expected_title": "Budgeting and managing income and expenses",
+            "retrieved_titles": [
+                "Budgeting and managing income and expenses",
+                "Budgeting and managing income and expenses",
+                "Savings and financial awareness"
+            ],
+            "unique_retrieved_titles": [
+                "Budgeting and managing income and expenses",
+                "Savings and financial awareness"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        },
+        {
+            "id": "R05",
+            "question": "How can I reduce unnecessary spending?",
+            "expected_title": "Budgeting and managing income and expenses",
+            "retrieved_titles": [
+                "Budgeting and managing income and expenses",
+                "Budgeting and managing income and expenses",
+                "Savings and financial awareness"
+            ],
+            "unique_retrieved_titles": [
+                "Budgeting and managing income and expenses",
+                "Savings and financial awareness"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        },
+        {
+            "id": "R06",
+            "question": "How much of my income should I allocate towards savings?",
+            "expected_title": "Budgeting and managing income and expenses",
+            "retrieved_titles": [
+                "Budgeting and managing income and expenses",
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses"
+            ],
+            "unique_retrieved_titles": [
+                "Budgeting and managing income and expenses",
+                "Savings and financial awareness"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        },
+        {
+            "id": "R07",
+            "question": "What is the importance of budgeting?",
+            "expected_title": "Budgeting and managing income and expenses",
+            "retrieved_titles": [
+                "Budgeting and managing income and expenses",
+                "Budgeting and managing income and expenses",
+                "Savings and financial awareness"
+            ],
+            "unique_retrieved_titles": [
+                "Budgeting and managing income and expenses",
+                "Savings and financial awareness"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        },
+        {
+            "id": "R08",
+            "question": "What does it mean to save before spending?",
+            "expected_title": "Savings and financial awareness",
+            "retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses",
+                "Budgeting and managing income and expenses"
+            ],
+            "unique_retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        },
+        {
+            "id": "R09",
+            "question": "What factors should I consider when choosing savings options?",
+            "expected_title": "Savings and financial awareness",
+            "retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses",
+                "Budgeting and managing income and expenses"
+            ],
+            "unique_retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        },
+        {
+            "id": "R10",
+            "question": "What is liquidity in personal finance?",
+            "expected_title": "Savings and financial awareness",
+            "retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses",
+                "Budgeting and managing income and expenses"
+            ],
+            "unique_retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        },
+        {
+            "id": "R11",
+            "question": "How are risk and returns related?",
+            "expected_title": "Savings and financial awareness",
+            "retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses",
+                "Budgeting and managing income and expenses"
+            ],
+            "unique_retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        },
+        {
+            "id": "R12",
+            "question": "Why should I keep emergency savings accessible?",
+            "expected_title": "Savings and financial awareness",
+            "retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses",
+                "Budgeting and managing income and expenses"
+            ],
+            "unique_retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        },
+        {
+            "id": "R13",
+            "question": "Why should I avoid unregulated financial schemes?",
+            "expected_title": "Savings and financial awareness",
+            "retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses",
+                "Budgeting and managing income and expenses"
+            ],
+            "unique_retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        },
+        {
+            "id": "R14",
+            "question": "What should I understand before selecting a financial product?",
+            "expected_title": "Savings and financial awareness",
+            "retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses",
+                "Budgeting and managing income and expenses"
+            ],
+            "unique_retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        },
+        {
+            "id": "R15",
+            "question": "How can I balance safety, liquidity and returns?",
+            "expected_title": "Savings and financial awareness",
+            "retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses",
+                "Budgeting and managing income and expenses"
+            ],
+            "unique_retrieved_titles": [
+                "Savings and financial awareness",
+                "Budgeting and managing income and expenses"
+            ],
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "error": null
+        }
+    ]
+}

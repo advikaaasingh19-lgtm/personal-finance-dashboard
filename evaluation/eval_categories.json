@@ -1,0 +1,28 @@
+{
+  "Uncategorized": [],
+  "Food delivery": [
+    "swiggy",
+    "zomato"
+  ],
+  "Transport": [
+    "uber"
+  ],
+  "Shopping": [
+    "amazon"
+  ],
+  "Groceries": [
+    "reliance fresh"
+  ],
+  "Bills": [
+    "electricity"
+  ],
+  "Entertainment": [
+    "netflix"
+  ],
+  "Fitness": [
+    "gym"
+  ],
+  "Coffee": [
+    "starbucks"
+  ]
+}
