@@ -18,6 +18,16 @@ def data():
     ("how much have i spent on netflix", "netflix"),
     ("What is my total spending on Starbucks?", "Starbucks"),
     ("What is my total expenses on Uber?", "Uber"),
+    # Casual phrasings
+    ("how much i spent on uber", "uber"),
+    ("how much spent on uber", "uber"),
+    ("how much do i spend on starbucks", "starbucks"),
+    ("total spent on uber", "uber"),
+    ("my total expenses for uber", "uber"),
+    ("spent on uber", "uber"),
+    ("i spent on uber", "uber"),
+    ("my spending on uber", "uber"),
+    ("spending on netflix", "netflix"),
 ])
 def test_merchant_phrasings_are_answered_directly(data, question, keyword):
     result = answer_directly(data, question)
@@ -47,6 +57,12 @@ def test_category_phrasings_use_the_real_tools_argument_name(data, question, cat
     "What is my total monthly spending?",        # not a merchant or category
     "What is my total October spending?",
     "How much did I spend on Uber last month?",  # extra condition
+    # Cautious exclusions for casual phrasings
+    "how much i spent in october",               # no merchant
+    "how much i spent on uber last month",       # extra condition
+    "total spent on uber last month",            # extra condition
+    "how much i spent on uber and ola",          # two things at once
+    "spent on uber and swiggy",                  # two things at once
 ])
 def test_uncertain_questions_go_to_the_ai(data, question):
     assert answer_directly(data, question) is None

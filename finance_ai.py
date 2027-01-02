@@ -599,12 +599,16 @@ def needs_knowledge(question):
 
 _DIRECT_QUESTION = re.compile(
     r"^\s*(?:"
-    r"how much (?:money )?(?:did i|have i|do i) (?:spend|spent) "
+    # "how much did I spend on X", "how much i spent on X", "how much spent on X"
+    r"how much (?:money )?(?:(?:did|have|do) )?(?:i )?(?:spend|spent) "
     r"(?:on|at|for)\s+(?P<what1>[^?.!]+)"
     r"|what(?:'s| is) my total "
     r"(?P<what2>[^?.!]+?)\s+spending"
-    r"|what(?:'s| is) my total (?:spending|spend|expenses?) "
+    # "what is my total spending on X", "total spent on X", "total expenses for X"
+    r"|(?:what(?:'s| is) )?(?:my )?total (?:spending|spend|spent|expenses?) "
     r"(?:on|at|for)\s+(?P<what3>[^?.!]+)"
+    # "spent on X", "i spent on X", "my spending on X"
+    r"|(?:i |my )?(?:spent|spending) (?:on|at|for)\s+(?P<what4>[^?.!]+)"
     r")\s*[?.!]*\s*$",
     re.I
 )
