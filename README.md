@@ -115,7 +115,7 @@ FinPilot includes a dedicated evaluation framework to measure the correctness of
 | Analytics | 20 test questions (5 category, 5 month comparison, 4 top categories, 6 merchant search) |
 | RAG | 15 knowledge retrieval questions |
 | Gemini tool calling | 20 test questions configured |
-| Unit testing | 146 automated tests |
+| Unit testing | 160 automated tests |
 
 ### Current Evaluation Results
 
@@ -193,7 +193,7 @@ The CI workflow performs:
 
 Workflow configuration: `.github/workflows/tests.yml`
 
-**Latest verified status:** All 146 automated tests and the Python syntax check passed.
+**Latest verified status:** All 160 automated tests and the Python syntax check passed.
 
 ---
 
